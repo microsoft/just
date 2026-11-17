@@ -40,8 +40,8 @@ export async function readConfig(): Promise<ConfigExports | void> {
     try {
       const importedConfig = await importModule(configFile);
       // import() wraps CommonJS exports in a namespace. Recover the original exports from Node's
-      // real-path cache only if they match the namespace's default, leaving genuine ESM exports intact.
-      const commonjsModule = require.cache[fs.realpathSync(configFile)];
+      // cache using Node's symlink resolution rules, and only if they match the namespace's default.
+      const commonjsModule = require.cache[require.resolve(configFile)];
       let configModule = (
         commonjsModule && commonjsModule.exports === importedConfig.default ? commonjsModule.exports : importedConfig
       ) as ConfigExports | (() => void | Promise<void>) | undefined;

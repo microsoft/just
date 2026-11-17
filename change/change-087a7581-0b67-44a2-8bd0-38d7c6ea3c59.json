@@ -6,13 +6,6 @@
       "packageName": "just-scripts",
       "email": "elcraig@microsoft.com",
       "dependentChangeType": "patch"
-    },
-    {
-      "type": "major",
-      "comment": "Explicitly declare optional peer dependency on `ts-node`.",
-      "packageName": "just-task",
-      "email": "elcraig@microsoft.com",
-      "dependentChangeType": "patch"
     }
   ]
 }

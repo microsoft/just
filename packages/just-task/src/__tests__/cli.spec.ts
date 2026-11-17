@@ -16,9 +16,9 @@ describe('cli', () => {
   const configPath = path.join(packageRoot, 'lib/__tests__/__mocks__/just.config.js');
 
   /** Run the built CLI with Node's native config loading. */
-  async function runCli(args: string[] = [], configFile = configPath, cwd = packageRoot) {
+  async function runCli(args: string[] = [], configFile = configPath, cwd = packageRoot, nodeArgs: string[] = []) {
     nanoSpawn ??= (await import('nano-spawn')).default;
-    return nanoSpawn(process.execPath, [cliPath, ...args, '--config', configFile], {
+    return nanoSpawn(process.execPath, [...nodeArgs, cliPath, ...args, '--config', configFile], {
       cwd,
       env: { ...process.env, FORCE_COLOR: '0' },
     })
@@ -172,6 +172,30 @@ describe('cli', () => {
       expect(stdout).toContain('native task ran');
     });
 
+    it.each([false, true])(
+      'loads a symlinked CommonJS initializer with preserve-symlinks=%s',
+      async preserveSymlinks => {
+        const taskImport = `const { task } = require(require.resolve('just-task', { paths: [${JSON.stringify(path.dirname(cliPath))}] }));`;
+        const { cwd, configFile } = writeConfig(
+          `${taskImport}\nmodule.exports = () => task('native', () => console.log('native task ran')); module.exports.extra = () => { throw new Error('not a task'); };`,
+          'cjs',
+        );
+        const linkedCwd = path.join(tempRoot, `symlink-${preserveSymlinks}`);
+        fs.symlinkSync(cwd, linkedCwd, 'junction');
+        const linkedConfig = path.join(linkedCwd, path.basename(configFile));
+
+        const { exitCode, stdout, stderr } = await runCli(
+          ['native'],
+          linkedConfig,
+          cwd,
+          preserveSymlinks ? ['--preserve-symlinks'] : [],
+        );
+
+        expect({ exitCode, stderr }).toEqual({ exitCode: 0, stderr: '' });
+        expect(stdout).toContain('native task ran');
+      },
+    );
+
     it('does not initialize a task called default in a default-exported object', async () => {
       const { cwd, configFile } = writeConfig(`export default { default: () => console.log('default task ran') };`);
       const help = await runCli([], configFile, cwd);
@@ -187,7 +211,7 @@ describe('cli', () => {
       const { cwd, configFile } = writeConfig(
         `${esmImport}\nawait Promise.resolve(); option('flag', { boolean: true }); task('native', () => console.log(typeof argv().flag));`,
       );
-      const { exitCode, stdout } = await runCli(['native', '--flag'], configFile, cwd);
+      const { exitCode, stdout } = await runCli(['--flag', 'native'], configFile, cwd);
       expect(exitCode).toBe(0);
       expect(stdout).toContain('boolean');
     });
