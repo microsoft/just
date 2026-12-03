@@ -2,14 +2,14 @@
   "changes": [
     {
       "type": "patch",
-      "comment": "Remove fs-extra usage",
+      "comment": "Remove fs-extra and chalk usage",
       "packageName": "just-scripts",
       "email": "elcraig@microsoft.com",
       "dependentChangeType": "patch"
     },
     {
       "type": "patch",
-      "comment": "Remove fs-extra usage",
+      "comment": "Remove fs-extra and chalk usage",
       "packageName": "just-task",
       "email": "elcraig@microsoft.com",
       "dependentChangeType": "patch"

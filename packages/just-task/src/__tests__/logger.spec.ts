@@ -1,6 +1,7 @@
-import { describe, expect, it, jest, beforeAll, beforeEach, afterAll } from '@jest/globals';
+import { describe, expect, it, jest, beforeEach, afterEach } from '@jest/globals';
 import { logger } from '../logger';
-import chalk from 'chalk';
+
+jest.mock('supports-color', () => ({ stdout: false }));
 
 describe('logger', () => {
   const fakeTime = new Date().toLocaleTimeString();
@@ -12,25 +13,18 @@ describe('logger', () => {
   const consoleWarn = jest.fn();
   const consoleError = jest.fn();
 
-  const chalkLevel = chalk.level;
-
-  beforeAll(() => {
+  beforeEach(() => {
+    jest.clearAllMocks();
     // Log entries include time, so use a constant value for testing
     jest.spyOn(Date.prototype, 'toLocaleTimeString').mockReturnValue(fakeTime);
     // Override console methods
     jest.spyOn(console, 'info').mockImplementation(consoleInfo);
     jest.spyOn(console, 'warn').mockImplementation(consoleWarn);
     jest.spyOn(console, 'error').mockImplementation(consoleError);
-    // Disable chalk colors so it's easier to compare results
-    chalk.level = 0;
   });
 
-  beforeEach(() => {
-    jest.clearAllMocks(); // reset call counts
-  });
-
-  afterAll(() => {
-    chalk.level = chalkLevel;
+  afterEach(() => {
+    jest.restoreAllMocks();
     logger.enableVerbose = false;
   });
 

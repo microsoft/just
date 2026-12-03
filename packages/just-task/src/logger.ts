@@ -1,11 +1,11 @@
-import chalk from 'chalk';
 import parser from 'yargs-parser';
+import { colorize } from './colors';
 
 const argv = parser(process.argv.slice(2));
 
 function logInternal(method: 'info' | 'warn' | 'error', symbol: string, ...args: unknown[]) {
   const now = new Date();
-  const timestamp = chalk.gray(`[${now.toLocaleTimeString()}]`);
+  const timestamp = colorize('gray', `[${now.toLocaleTimeString()}]`);
 
   console[method](timestamp, symbol, ...args);
 }
@@ -50,20 +50,20 @@ export const logger: Logger = {
 
   verbose(...args: unknown[]) {
     if (logger.enableVerbose) {
-      logInternal('info', chalk.gray(emptySquare), ...args);
+      logInternal('info', colorize('gray', emptySquare), ...args);
     }
   },
 
   info(...args: unknown[]) {
-    logInternal('info', chalk.green(square), ...args);
+    logInternal('info', colorize('green', square), ...args);
   },
 
   warn(...args: unknown[]) {
-    logInternal('warn', chalk.yellow(triangle), ...args);
+    logInternal('warn', colorize('yellow', triangle), ...args);
   },
 
   error(...args: unknown[]) {
-    logInternal('error', chalk.redBright('x'), ...args);
+    logInternal('error', colorize('redBright', 'x'), ...args);
   },
 
   perf(marker: string, ...args: unknown[]) {
@@ -75,8 +75,8 @@ export const logger: Logger = {
         const deltaMsg = `${ns / 1e9}s`;
         logInternal(
           'info',
-          chalk.cyan(square),
-          `mark(${chalk.cyanBright(marker)}): took ${chalk.cyanBright(deltaMsg)}`,
+          colorize('cyan', square),
+          `mark(${colorize('cyanBright', marker)}): took ${colorize('cyanBright', deltaMsg)}`,
           ...args,
         );
       }
