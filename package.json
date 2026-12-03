@@ -45,6 +45,7 @@
     "@eslint/js": "^10.0.0",
     "@jest/globals": "catalog:dev",
     "@microsoft/api-extractor": "catalog:dev",
+    "@types/fs-extra": "^11.0.4",
     "@types/mock-fs": "^4.13.1",
     "@types/node": "^24.0.0",
     "beachball": "^2.65.5",

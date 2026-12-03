@@ -135,17 +135,72 @@ describe('executeCopyInstructions functional tests', () => {
     expect(fs.readlinkSync(destinationLink)).toBe(target);
   });
 
-  it('rejects copying a symlink onto itself', async () => {
+  it.each([
+    { copyDirectory: false, oldTargetExists: false },
+    { copyDirectory: false, oldTargetExists: true },
+    { copyDirectory: true, oldTargetExists: false },
+    { copyDirectory: true, oldTargetExists: true },
+  ])(
+    'replaces a changed dangling symlink (directory copy: $copyDirectory, old target exists: $oldTargetExists)',
+    async ({ copyDirectory, oldTargetExists }) => {
+      const sourceLink = path.join(sourceDir, 'link');
+      const oldTarget = oldTargetExists ? sourceFilePath1 : path.join(testDir, 'old-missing-target');
+      const newTarget = 'new-missing-target';
+      const destinationLink = copyDirectory ? path.join(destDir, 'link') : destFilePath;
+      const config = {
+        copyInstructions: [
+          {
+            sourceFilePath: copyDirectory ? sourceDir : sourceLink,
+            destinationFilePath: copyDirectory ? destDir : destinationLink,
+          },
+        ],
+      };
+      fs.symlinkSync(oldTarget, sourceLink, 'file');
+      await executeCopyInstructions(config);
+      fs.unlinkSync(sourceLink);
+      fs.symlinkSync(newTarget, sourceLink, 'file');
+
+      await executeCopyInstructions(config);
+
+      expect(fs.readlinkSync(sourceLink)).toBe(newTarget);
+      expect(fs.readlinkSync(destinationLink)).toBe(newTarget);
+    },
+  );
+
+  it.each([false, true])('rejects copying a symlink onto itself (target exists: %s)', async targetExists => {
     const sourceLink = path.join(sourceDir, 'link');
-    fs.symlinkSync(sourceFile1, sourceLink, 'file');
+    const target = targetExists ? sourceFile1 : 'missing';
+    fs.symlinkSync(target, sourceLink, 'file');
 
     await expect(
       executeCopyInstructions({
         copyInstructions: [{ sourceFilePath: sourceLink, destinationFilePath: sourceLink }],
       }),
     ).rejects.toThrow();
-    expect(fs.readlinkSync(sourceLink)).toBe(sourceFile1);
+    expect(fs.readlinkSync(sourceLink)).toBe(target);
   });
+
+  it.each([false, true])(
+    'rejects copying directory links to overlapping targets (source is parent: %s)',
+    async sourceIsParent => {
+      const parentTarget = path.join(testDir, 'target');
+      const childTarget = path.join(parentTarget, 'child');
+      fs.mkdirSync(childTarget, { recursive: true });
+      const sourceTarget = sourceIsParent ? parentTarget : childTarget;
+      const destinationTarget = sourceIsParent ? childTarget : parentTarget;
+      const sourceLink = path.join(sourceDir, 'link');
+      fs.symlinkSync(sourceTarget, sourceLink, 'dir');
+      fs.symlinkSync(destinationTarget, destFilePath, 'dir');
+
+      await expect(
+        executeCopyInstructions({
+          copyInstructions: [{ sourceFilePath: sourceLink, destinationFilePath: destFilePath }],
+        }),
+      ).rejects.toThrow();
+      expect(fs.readlinkSync(sourceLink)).toBe(sourceTarget);
+      expect(fs.readlinkSync(destFilePath)).toBe(destinationTarget);
+    },
+  );
 
   it.each([
     { name: 'file', isDirectory: false },
@@ -164,24 +219,30 @@ describe('executeCopyInstructions functional tests', () => {
   });
 
   it.each([
-    { name: 'file', createDestination: () => fs.writeFileSync(destFilePath, 'existing') },
-    { name: 'directory', createDestination: () => fs.mkdirSync(destFilePath) },
+    { name: 'file', createDestination: () => fs.writeFileSync(destFilePath, 'existing'), expectedCode: 'EEXIST' },
+    {
+      name: 'directory',
+      createDestination: () => fs.mkdirSync(destFilePath),
+      expectedCode: process.platform === 'win32' ? 'EPERM' : 'EEXIST',
+    },
     {
       name: 'different symlink',
       createDestination: () => fs.symlinkSync(path.resolve(sourceFilePath2), destFilePath, 'file'),
+      expectedCode: 'EEXIST',
     },
     {
       name: 'broken symlink',
       createDestination: () => fs.symlinkSync(path.join(testDir, 'missing'), destFilePath, 'file'),
+      expectedCode: 'EEXIST',
     },
-  ])('rejects a symlink instruction over an existing $name', async ({ createDestination }) => {
+  ])('rejects a symlink instruction over an existing $name', async ({ createDestination, expectedCode }) => {
     createDestination();
 
     await expect(
       executeCopyInstructions({
         copyInstructions: [{ sourceFilePath: sourceFilePath1, destinationFilePath: destFilePath, symlink: true }],
       }),
-    ).rejects.toMatchObject({ code: process.platform === 'win32' ? 'EPERM' : 'EEXIST' });
+    ).rejects.toMatchObject({ code: expectedCode });
   });
 
   it.each([false, true])('rejects a missing source (symlink: %s)', async symlink => {
