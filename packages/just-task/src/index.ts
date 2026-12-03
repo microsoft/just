@@ -7,4 +7,3 @@ export { importModule } from './importModule';
 export { option, argv } from './option';
 export { type Logger, logger, mark } from './logger';
 export { chain } from './chain';
-export { watch } from './watch';
