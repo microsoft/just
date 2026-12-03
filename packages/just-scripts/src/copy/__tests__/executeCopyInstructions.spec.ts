@@ -181,7 +181,7 @@ describe('executeCopyInstructions functional tests', () => {
       executeCopyInstructions({
         copyInstructions: [{ sourceFilePath: sourceFilePath1, destinationFilePath: destFilePath, symlink: true }],
       }),
-    ).rejects.toMatchObject({ code: 'EEXIST' });
+    ).rejects.toMatchObject({ code: process.platform === 'win32' ? 'EPERM' : 'EEXIST' });
   });
 
   it.each([false, true])('rejects a missing source (symlink: %s)', async symlink => {

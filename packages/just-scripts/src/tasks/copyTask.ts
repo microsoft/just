@@ -1,6 +1,7 @@
 import { globSync, hasMagic } from 'glob';
 import fs from 'fs';
 import path from 'path';
+import pLimit from 'p-limit';
 import { pipeline } from 'stream/promises';
 import type { TaskFunction } from 'just-task';
 import { logger } from 'just-task';
@@ -59,8 +60,6 @@ export function copyTask(options: CopyTaskOptions): TaskFunction {
       helper(copyPath, getBasePath(copyPath));
     }
 
-    // p-limit is ESM and must be async imported from CJS
-    const pLimit = (await import('p-limit')).default;
     const limiter = pLimit(limit);
 
     await Promise.all(

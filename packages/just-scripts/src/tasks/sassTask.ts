@@ -2,6 +2,7 @@ import fs from 'fs';
 import { globSync } from 'glob';
 import { resolveCwd, type TaskFunction } from 'just-task';
 import path from 'path';
+import pLimit from 'p-limit';
 import type { AcceptedPlugin } from 'postcss';
 import { pathToFileURL } from 'url';
 import { tryRequire } from '../tryRequire';
@@ -46,8 +47,6 @@ export function sassTask(options: SassTaskOptions): TaskFunction {
     const autoprefixerFn = autoprefixer({ overrideBrowserslist: ['> 1%', 'last 2 versions', 'ie >= 11'] });
     const files = globSync('src/**/*.scss', { absolute: true, cwd: process.cwd() });
 
-    // p-limit is ESM and must be async imported from CJS
-    const pLimit = (await import('p-limit')).default;
     const limiter = pLimit(5);
 
     await Promise.all(
