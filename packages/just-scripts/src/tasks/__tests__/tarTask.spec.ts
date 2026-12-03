@@ -1,12 +1,11 @@
 import { describe, expect, it, jest, afterEach } from '@jest/globals';
 import mockfs from 'mock-fs';
-import fse from 'fs-extra';
+import fs from 'fs';
 import os from 'os';
 import path from 'path';
 // Ensure tar-fs is loaded into the require cache before mock-fs takes over the filesystem,
 // since module resolution reads from disk.
 import tarFs from 'tar-fs';
-import { createWriteStream } from 'fs';
 import { createGzip } from 'zlib';
 import { pipeline } from 'stream/promises';
 import { createTarTask, extractTarTask } from '../tarTask';
@@ -40,16 +39,16 @@ describe('createTarTask', () => {
 
     const archivePath = path.resolve('out/archive.tar.gz');
     await callTaskForTest(createTarTask({ file: archivePath, cwd: path.resolve('src') }));
-    expect(fse.existsSync(archivePath)).toBe(true);
+    expect(fs.existsSync(archivePath)).toBe(true);
     // gzipped files start with the magic bytes 1f 8b
-    const header = fse.readFileSync(archivePath).subarray(0, 2);
+    const header = fs.readFileSync(archivePath).subarray(0, 2);
     expect(header[0]).toBe(0x1f);
     expect(header[1]).toBe(0x8b);
 
     await callTaskForTest(extractTarTask({ file: archivePath, cwd: path.resolve('extracted') }));
-    expect(fse.readFileSync('extracted/a.txt', 'utf8')).toBe('aaa');
-    expect(fse.readFileSync('extracted/b.txt', 'utf8')).toBe('bbb');
-    expect(fse.readFileSync('extracted/sub/c.txt', 'utf8')).toBe('ccc');
+    expect(fs.readFileSync('extracted/a.txt', 'utf8')).toBe('aaa');
+    expect(fs.readFileSync('extracted/b.txt', 'utf8')).toBe('bbb');
+    expect(fs.readFileSync('extracted/sub/c.txt', 'utf8')).toBe('ccc');
   });
 
   it('creates an uncompressed tar archive (gzip: false) that can be extracted', async () => {
@@ -61,13 +60,13 @@ describe('createTarTask', () => {
 
     const archivePath = path.resolve('out/archive.tar');
     await callTaskForTest(createTarTask({ file: archivePath, cwd: path.resolve('src'), gzip: false }));
-    expect(fse.existsSync(archivePath)).toBe(true);
+    expect(fs.existsSync(archivePath)).toBe(true);
     // not gzipped: should not start with the gzip magic bytes
-    const header = fse.readFileSync(archivePath).subarray(0, 2);
+    const header = fs.readFileSync(archivePath).subarray(0, 2);
     expect(header[0] === 0x1f && header[1] === 0x8b).toBe(false);
 
     await callTaskForTest(extractTarTask({ file: archivePath, cwd: path.resolve('extracted'), gzip: false }));
-    expect(fse.readFileSync('extracted/a.txt', 'utf8')).toBe('hello');
+    expect(fs.readFileSync('extracted/a.txt', 'utf8')).toBe('hello');
   });
 
   it('honors the entries option to limit packed files', async () => {
@@ -81,8 +80,8 @@ describe('createTarTask', () => {
     await callTaskForTest(createTarTask({ file: archivePath, cwd: path.resolve('src'), entries: ['keep.txt'] }));
     await callTaskForTest(extractTarTask({ file: archivePath, cwd: path.resolve('extracted') }));
 
-    expect(fse.existsSync('extracted/keep.txt')).toBe(true);
-    expect(fse.existsSync('extracted/skip.txt')).toBe(false);
+    expect(fs.existsSync('extracted/keep.txt')).toBe(true);
+    expect(fs.existsSync('extracted/skip.txt')).toBe(false);
   });
 
   it('honors the filter option to exclude entries', async () => {
@@ -103,9 +102,9 @@ describe('createTarTask', () => {
     );
     await callTaskForTest(extractTarTask({ file: archivePath, cwd: path.resolve('extracted') }));
 
-    expect(fse.existsSync('extracted/a.txt')).toBe(true);
-    expect(fse.existsSync('extracted/c.txt')).toBe(true);
-    expect(fse.existsSync('extracted/b.log')).toBe(false);
+    expect(fs.existsSync('extracted/a.txt')).toBe(true);
+    expect(fs.existsSync('extracted/c.txt')).toBe(true);
+    expect(fs.existsSync('extracted/b.log')).toBe(false);
   });
 
   it('propagates errors when the source directory does not exist', async () => {
@@ -129,12 +128,12 @@ describe('extractTarTask', () => {
     const srcDir = path.join(os.tmpdir(), 'tar-src');
     for (const [name, content] of Object.entries(entries)) {
       const filePath = path.join(srcDir, name);
-      fse.mkdirpSync(path.dirname(filePath));
-      fse.writeFileSync(filePath, content);
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
+      fs.writeFileSync(filePath, content);
     }
-    fse.mkdirpSync(path.dirname(archivePath));
+    fs.mkdirSync(path.dirname(archivePath), { recursive: true });
     const source = tarFs.pack(srcDir);
-    const destination = createWriteStream(archivePath);
+    const destination = fs.createWriteStream(archivePath);
     if (options.gzip !== false) {
       await pipeline(source, createGzip(), destination);
     } else {
@@ -153,9 +152,9 @@ describe('extractTarTask', () => {
     await writeTarArchive({ 'a.txt': 'aaa', 'b.txt': 'bbb', 'sub/c.txt': 'ccc' });
 
     await callTaskForTest(extractTarTask({ file: archivePath, cwd: path.resolve('extracted') }));
-    expect(fse.readFileSync('extracted/a.txt', 'utf8')).toBe('aaa');
-    expect(fse.readFileSync('extracted/b.txt', 'utf8')).toBe('bbb');
-    expect(fse.readFileSync('extracted/sub/c.txt', 'utf8')).toBe('ccc');
+    expect(fs.readFileSync('extracted/a.txt', 'utf8')).toBe('aaa');
+    expect(fs.readFileSync('extracted/b.txt', 'utf8')).toBe('bbb');
+    expect(fs.readFileSync('extracted/sub/c.txt', 'utf8')).toBe('ccc');
   });
 
   it('extracts an uncompressed tar archive (gzip: false)', async () => {
@@ -163,7 +162,7 @@ describe('extractTarTask', () => {
     await writeTarArchive({ 'a.txt': 'hello' }, { gzip: false });
 
     await callTaskForTest(extractTarTask({ file: archivePath, cwd: path.resolve('extracted'), gzip: false }));
-    expect(fse.readFileSync('extracted/a.txt', 'utf8')).toBe('hello');
+    expect(fs.readFileSync('extracted/a.txt', 'utf8')).toBe('hello');
   });
 
   it('creates the destination directory if it does not exist', async () => {
@@ -171,7 +170,7 @@ describe('extractTarTask', () => {
     await writeTarArchive({ 'a.txt': 'aaa' });
 
     await callTaskForTest(extractTarTask({ file: archivePath, cwd: path.resolve('nested/dest/dir') }));
-    expect(fse.readFileSync('nested/dest/dir/a.txt', 'utf8')).toBe('aaa');
+    expect(fs.readFileSync('nested/dest/dir/a.txt', 'utf8')).toBe('aaa');
   });
 
   it('honors the filter option to skip entries', async () => {
@@ -186,9 +185,9 @@ describe('extractTarTask', () => {
         filter: filePath => filePath.endsWith('.log'),
       }),
     );
-    expect(fse.existsSync('extracted/a.txt')).toBe(true);
-    expect(fse.existsSync('extracted/c.txt')).toBe(true);
-    expect(fse.existsSync('extracted/b.log')).toBe(false);
+    expect(fs.existsSync('extracted/a.txt')).toBe(true);
+    expect(fs.existsSync('extracted/c.txt')).toBe(true);
+    expect(fs.existsSync('extracted/b.log')).toBe(false);
   });
 
   it('honors the map option to rewrite entry names', async () => {
@@ -205,8 +204,8 @@ describe('extractTarTask', () => {
         },
       }),
     );
-    expect(fse.readFileSync('extracted/renamed/a.txt', 'utf8')).toBe('aaa');
-    expect(fse.existsSync('extracted/a.txt')).toBe(false);
+    expect(fs.readFileSync('extracted/renamed/a.txt', 'utf8')).toBe('aaa');
+    expect(fs.existsSync('extracted/a.txt')).toBe(false);
   });
 
   it('overwrites existing files in the destination', async () => {
@@ -214,7 +213,7 @@ describe('extractTarTask', () => {
     await writeTarArchive({ 'a.txt': 'new' });
 
     await callTaskForTest(extractTarTask({ file: archivePath, cwd: path.resolve('extracted') }));
-    expect(fse.readFileSync('extracted/a.txt', 'utf8')).toBe('new');
+    expect(fs.readFileSync('extracted/a.txt', 'utf8')).toBe('new');
   });
 
   it('propagates errors when the archive file does not exist on extract', async () => {

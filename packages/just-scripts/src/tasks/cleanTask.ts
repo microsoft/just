@@ -1,4 +1,4 @@
-import fse from 'fs-extra';
+import fsPromises from 'fs/promises';
 import path from 'path';
 import type { TaskFunction } from 'just-task';
 import { logger } from 'just-task';
@@ -30,6 +30,8 @@ export function cleanTask(options?: CleanTaskOptions): TaskFunction {
     const pLimit = (await import('p-limit')).default;
     const limiter = pLimit(limit);
 
-    await Promise.all(paths.map(cleanPath => limiter(() => fse.remove(cleanPath))));
+    await Promise.all(
+      paths.map(cleanPath => limiter(() => fsPromises.rm(cleanPath, { recursive: true, force: true }))),
+    );
   };
 }

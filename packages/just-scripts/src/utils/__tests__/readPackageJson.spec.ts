@@ -1,4 +1,6 @@
 import { describe, expect, it, beforeEach, afterEach } from '@jest/globals';
+import fs from 'fs';
+import path from 'path';
 import { readPackageJson } from '../readPackageJson';
 import mockfs from 'mock-fs';
 
@@ -34,8 +36,18 @@ describe('readPackageJson', () => {
     expect(packageJson!.name).toEqual(testName);
   });
 
+  it('reads a file with a UTF-8 BOM', () => {
+    fs.writeFileSync(path.join(testDir, 'package.json'), `\uFEFF${JSON.stringify({ name: testName })}`);
+    expect(readPackageJson(testDir)).toEqual({ name: testName });
+  });
+
   it('returns undefined for invalid json', () => {
     const packageJson = readPackageJson(badDir);
     expect(packageJson).toBeUndefined();
+  });
+
+  it('returns undefined when package.json is a directory', () => {
+    mockfs({ [testDir]: { 'package.json': {} } });
+    expect(readPackageJson(testDir)).toBeUndefined();
   });
 });

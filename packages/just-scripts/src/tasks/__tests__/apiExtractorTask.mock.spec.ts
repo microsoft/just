@@ -1,6 +1,6 @@
 import { describe, expect, it, jest, afterEach, beforeEach } from '@jest/globals';
 import type * as apiExtractor from '@microsoft/api-extractor';
-import fs from 'fs-extra';
+import fs from 'fs';
 import { apiExtractorVerifyTask, apiExtractorUpdateTask } from '../apiExtractorTask';
 import { callTaskForTest } from './callTaskForTest';
 import { tryRequire } from '../../tryRequire';
@@ -46,11 +46,10 @@ jest.mock('../../tryRequire', () => ({
 
 const mockTryRequire = tryRequire as jest.MockedFunction<typeof tryRequire>;
 
-// Mock fs-extra for file existence checks and file operations
-jest.mock('fs-extra', () => ({
-  ...jest.requireActual<typeof import('fs-extra')>('fs-extra'),
+jest.mock('fs', () => ({
+  ...jest.requireActual<typeof import('fs')>('fs'),
   existsSync: jest.fn(() => true),
-  mkdirpSync: jest.fn(),
+  mkdirSync: jest.fn(),
   copyFileSync: jest.fn(),
   readFileSync: jest.fn(() => Buffer.from('line1\nline2\n')),
   writeFileSync: jest.fn(),
@@ -142,6 +141,7 @@ describe('apiExtractorTask (mocked)', () => {
         .mockReturnValueOnce({ succeeded: true } as apiExtractor.ExtractorResult);
       const task = apiExtractorUpdateTask({});
       await callTaskForTest(task);
+      expect(fs.mkdirSync).toHaveBeenCalledWith(path.join(root, 'etc'), { recursive: true });
       expect(fs.copyFileSync).toHaveBeenCalledWith(
         path.join(root, `temp/${packageName}.api.md`),
         path.join(root, `etc/${packageName}.api.md`),

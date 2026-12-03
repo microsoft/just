@@ -30,7 +30,6 @@
     "@types/yargs-parser": "^21.0.3",
     "chalk": "catalog:prod",
     "chokidar": "^3.5.2",
-    "fs-extra": "catalog:prod",
     "resolve": "^1.19.0",
     "undertaker": "^2.0.0",
     "undertaker-registry": "^2.0.0",

@@ -1,5 +1,5 @@
 import { globSync, hasMagic } from 'glob';
-import fse from 'fs-extra';
+import fs from 'fs';
 import path from 'path';
 import { pipeline } from 'stream/promises';
 import type { TaskFunction } from 'just-task';
@@ -44,13 +44,13 @@ export function copyTask(options: CopyTaskOptions): TaskFunction {
 
     // On Windows, normalize any literal paths to use forward slashes. This normalization isn't
     // safe for globs because `\` might be present as an escape character.
-    const normalizedPaths = paths.map(p => (process.platform === 'win32' && fse.existsSync(p) ? slash(p) : p));
+    const normalizedPaths = paths.map(p => (process.platform === 'win32' && fs.existsSync(p) ? slash(p) : p));
 
     logger.info(
       `Copying [${normalizedPaths.map(p => path.posix.relative(slash(process.cwd()), p)).join(', ')}] to '${dest}'`,
     );
 
-    fse.mkdirpSync(dest);
+    fs.mkdirSync(dest, { recursive: true });
 
     // Source/destination pairs for all files to copy, collected before starting any copies
     const filesToCopy: { src: string; dest: string }[] = [];
@@ -66,13 +66,13 @@ export function copyTask(options: CopyTaskOptions): TaskFunction {
     await Promise.all(
       filesToCopy.map(({ src, dest: destPath }) =>
         limiter(async () => {
-          fse.mkdirpSync(path.dirname(destPath));
+          fs.mkdirSync(path.dirname(destPath), { recursive: true });
 
           // Use `pipeline` rather than wiring up `pipe`/`end`/`error` manually: it resolves only
           // after the destination has been fully flushed and closed (not merely when the source
           // finishes reading), and destroys both streams on error so no file descriptors or
           // partial destination files are leaked.
-          await pipeline(fse.createReadStream(src), fse.createWriteStream(destPath));
+          await pipeline(fs.createReadStream(src), fs.createWriteStream(destPath));
         }),
       ),
     );
@@ -88,7 +88,7 @@ export function copyTask(options: CopyTaskOptions): TaskFunction {
       const isRecursive = srcGlob.split('/').includes('**');
 
       for (const matchedPath of matches) {
-        const stat = fse.statSync(matchedPath);
+        const stat = fs.statSync(matchedPath);
         if (stat.isDirectory()) {
           if (!isRecursive) {
             // As of glob v8, `\` is only an escape character in patterns, never a path separator.
@@ -135,8 +135,8 @@ function getBasePath(pattern: string) {
 
   const basePath = basePathParts.join(path.sep);
 
-  if (fse.existsSync(basePath)) {
-    const stat = fse.statSync(basePath);
+  if (fs.existsSync(basePath)) {
+    const stat = fs.statSync(basePath);
 
     if (!stat.isDirectory()) {
       return path.dirname(basePath);

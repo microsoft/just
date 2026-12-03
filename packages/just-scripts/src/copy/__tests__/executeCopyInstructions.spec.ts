@@ -1,34 +1,38 @@
 import { describe, expect, it, beforeEach, afterEach } from '@jest/globals';
-import mockfs from 'mock-fs';
+import os from 'os';
 import path from 'path';
 import fs from 'fs';
 import { executeCopyInstructions } from '../executeCopyInstructions';
 import type { CopyInstruction } from '../CopyInstruction';
 
 describe('executeCopyInstructions functional tests', () => {
-  const sourceDir = 'sourceDir';
+  let testDir: string;
+  let sourceDir: string;
   const sourceFile1 = 'sourceFile1';
   const sourceFile2 = 'sourceFile2';
-  const sourceFilePath1 = path.join(sourceDir, sourceFile1);
-  const sourceFilePath2 = path.join(sourceDir, sourceFile2);
+  let sourceFilePath1: string;
+  let sourceFilePath2: string;
   const sourceFileContents1 = 'source file contents 1';
   const sourceFileContents2 = 'source file contents 2';
-  const destDir = 'destDir';
+  let destDir: string;
   const destFile = 'destFile';
-  const destFilePath = path.join(destDir, destFile);
+  let destFilePath: string;
 
   beforeEach(() => {
-    mockfs({
-      [sourceDir]: {
-        [sourceFile1]: sourceFileContents1,
-        [sourceFile2]: sourceFileContents2,
-      },
-      [destDir]: {},
-    });
+    testDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'just-copy-')));
+    sourceDir = path.join(testDir, 'sourceDir');
+    sourceFilePath1 = path.join(sourceDir, sourceFile1);
+    sourceFilePath2 = path.join(sourceDir, sourceFile2);
+    destDir = path.join(testDir, 'destDir');
+    destFilePath = path.join(destDir, destFile);
+    fs.mkdirSync(sourceDir);
+    fs.mkdirSync(destDir);
+    fs.writeFileSync(sourceFilePath1, sourceFileContents1);
+    fs.writeFileSync(sourceFilePath2, sourceFileContents2);
   });
 
   afterEach(() => {
-    mockfs.restore();
+    fs.rmSync(testDir, { recursive: true, force: true });
   });
 
   it('executes single source copy instructions (symlink)', async () => {
@@ -64,6 +68,130 @@ describe('executeCopyInstructions functional tests', () => {
     expect(fs.existsSync(destFilePath)).toBeTruthy();
     expect(fs.lstatSync(destFilePath).isSymbolicLink()).toBeFalsy();
     expect(fs.readFileSync(destFilePath).toString()).toEqual(sourceFileContents1);
+  });
+
+  it('creates nested destination directories and overwrites existing files', async () => {
+    const destinationFilePath = path.join(destDir, 'nested', destFile);
+    const config = {
+      copyInstructions: [{ sourceFilePath: sourceFilePath1, destinationFilePath }],
+    };
+
+    await executeCopyInstructions(config);
+    fs.writeFileSync(destinationFilePath, 'old contents');
+    await executeCopyInstructions(config);
+
+    expect(fs.readFileSync(destinationFilePath, 'utf8')).toBe(sourceFileContents1);
+  });
+
+  it('copies directory contents recursively, including hidden files', async () => {
+    fs.mkdirSync(path.join(sourceDir, 'nested'));
+    fs.writeFileSync(path.join(sourceDir, 'nested', '.hidden'), 'hidden contents');
+
+    await executeCopyInstructions({
+      copyInstructions: [{ sourceFilePath: sourceDir, destinationFilePath: destDir }],
+    });
+
+    expect(fs.readFileSync(path.join(destDir, sourceFile1), 'utf8')).toBe(sourceFileContents1);
+    expect(fs.readFileSync(path.join(destDir, 'nested', '.hidden'), 'utf8')).toBe('hidden contents');
+  });
+
+  it('preserves relative symlink targets when copying a directory', async () => {
+    fs.symlinkSync(sourceFile1, path.join(sourceDir, 'link'), 'file');
+
+    await executeCopyInstructions({
+      copyInstructions: [{ sourceFilePath: sourceDir, destinationFilePath: destDir }],
+    });
+
+    expect(fs.readlinkSync(path.join(destDir, 'link'))).toBe(sourceFile1);
+    expect(fs.readFileSync(path.join(destDir, 'link'), 'utf8')).toBe(sourceFileContents1);
+  });
+
+  it.each([
+    { name: 'absolute directory symlink', isDirectory: true, copyDirectory: false },
+    { name: 'absolute directory symlink', isDirectory: true, copyDirectory: true },
+    { name: 'dangling symlink', isDirectory: false, copyDirectory: false },
+    { name: 'dangling symlink', isDirectory: false, copyDirectory: true },
+  ])('allows repeated copies of $name (directory copy: $copyDirectory)', async ({ isDirectory, copyDirectory }) => {
+    const sourceLink = path.join(sourceDir, 'link');
+    const target = isDirectory ? path.join(testDir, 'target') : 'missing';
+    if (isDirectory) {
+      fs.mkdirSync(target);
+    }
+    fs.symlinkSync(target, sourceLink, isDirectory ? 'dir' : 'file');
+    const destinationLink = copyDirectory ? path.join(destDir, 'link') : destFilePath;
+    const config = {
+      copyInstructions: [
+        {
+          sourceFilePath: copyDirectory ? sourceDir : sourceLink,
+          destinationFilePath: copyDirectory ? destDir : destinationLink,
+        },
+      ],
+    };
+
+    await executeCopyInstructions(config);
+    await executeCopyInstructions(config);
+
+    expect(fs.lstatSync(destinationLink).isSymbolicLink()).toBe(true);
+    expect(fs.readlinkSync(destinationLink)).toBe(target);
+  });
+
+  it('rejects copying a symlink onto itself', async () => {
+    const sourceLink = path.join(sourceDir, 'link');
+    fs.symlinkSync(sourceFile1, sourceLink, 'file');
+
+    await expect(
+      executeCopyInstructions({
+        copyInstructions: [{ sourceFilePath: sourceLink, destinationFilePath: sourceLink }],
+      }),
+    ).rejects.toThrow();
+    expect(fs.readlinkSync(sourceLink)).toBe(sourceFile1);
+  });
+
+  it.each([
+    { name: 'file', isDirectory: false },
+    { name: 'directory', isDirectory: true },
+  ])('allows repeated symlink instructions for a $name', async ({ isDirectory }) => {
+    const sourceFilePath = isDirectory ? sourceDir : sourceFilePath1;
+    const config = {
+      copyInstructions: [{ sourceFilePath, destinationFilePath: destFilePath, symlink: true }],
+    };
+
+    await executeCopyInstructions(config);
+    await executeCopyInstructions(config);
+
+    expect(fs.lstatSync(destFilePath).isSymbolicLink()).toBe(true);
+    expect(fs.realpathSync(destFilePath)).toBe(fs.realpathSync(sourceFilePath));
+  });
+
+  it.each([
+    { name: 'file', createDestination: () => fs.writeFileSync(destFilePath, 'existing') },
+    { name: 'directory', createDestination: () => fs.mkdirSync(destFilePath) },
+    {
+      name: 'different symlink',
+      createDestination: () => fs.symlinkSync(path.resolve(sourceFilePath2), destFilePath, 'file'),
+    },
+    {
+      name: 'broken symlink',
+      createDestination: () => fs.symlinkSync(path.join(testDir, 'missing'), destFilePath, 'file'),
+    },
+  ])('rejects a symlink instruction over an existing $name', async ({ createDestination }) => {
+    createDestination();
+
+    await expect(
+      executeCopyInstructions({
+        copyInstructions: [{ sourceFilePath: sourceFilePath1, destinationFilePath: destFilePath, symlink: true }],
+      }),
+    ).rejects.toMatchObject({ code: 'EEXIST' });
+  });
+
+  it.each([false, true])('rejects a missing source (symlink: %s)', async symlink => {
+    await expect(
+      executeCopyInstructions({
+        copyInstructions: [
+          { sourceFilePath: path.join(testDir, 'missing'), destinationFilePath: destFilePath, symlink },
+        ],
+      }),
+    ).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
   it('merges output', async () => {
