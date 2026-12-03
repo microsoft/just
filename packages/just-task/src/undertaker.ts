@@ -1,5 +1,5 @@
 import { logger } from './logger';
-import chalk from 'chalk';
+import { colorize } from './colors';
 import { wrapTask } from './wrapTask';
 import type { Task } from './interfaces';
 import Undertaker from 'undertaker';
@@ -11,7 +11,7 @@ let topLevelTask: string | undefined = undefined;
 let errorReported = false;
 const tasksInProgress: { [key: string]: boolean } = {};
 
-const colors = [chalk.cyanBright, chalk.magentaBright, chalk.blueBright, chalk.greenBright, chalk.yellowBright];
+const colors = ['cyanBright', 'magentaBright', 'blueBright', 'greenBright', 'yellowBright'] as const;
 const taskColor: { [taskName: string]: number } = {};
 let colorIndex = 0;
 
@@ -35,7 +35,7 @@ function colorizeTaskName(taskName: string) {
     colorIndex = (colorIndex + 1) % colors.length;
   }
 
-  return colors[taskColor[taskName]](taskName);
+  return colorize(colors[taskColor[taskName]], taskName);
 }
 
 undertaker.on('start', function (args: UndertakerEventArgs) {
@@ -57,7 +57,7 @@ undertaker.on('stop', function (args: UndertakerEndEventArgs) {
 
     delete tasksInProgress[args.name];
 
-    logger.info(`finished '${colorizeTaskName(args.name)}' in ${chalk.yellow(String(durationInSecs) + 's')}`);
+    logger.info(`finished '${colorizeTaskName(args.name)}' in ${colorize('yellow', String(durationInSecs) + 's')}`);
   }
 });
 
@@ -66,36 +66,34 @@ undertaker.on('error', function (args: UndertakerEndEventArgs & { error: unknown
 
   if (!errorReported) {
     errorReported = true;
-    logger.error(chalk.red(`Error detected while running '${colorizeTaskName(args.name)}'`));
-    logger.error(chalk.yellow('------------------------------------'));
+    logger.error(colorize('red', `Error detected while running '${colorizeTaskName(args.name)}'`));
+    logger.error(colorize('yellow', '------------------------------------'));
 
     const error = args.error as Partial<Error> & { stdout?: string; stderr?: string };
     // eslint-disable-next-line @typescript-eslint/no-base-to-string
     const stackOrMessage = error.stack || error.message || String(error || '');
     if (stackOrMessage) {
-      logger.error(chalk.yellow(stackOrMessage));
+      logger.error(colorize('yellow', stackOrMessage));
     }
 
     if (error.stdout) {
-      logger.error(chalk.yellow('stdout:'));
+      logger.error(colorize('yellow', 'stdout:'));
       logger.error(String(error.stdout));
     }
 
     if (error.stderr) {
-      logger.error(chalk.yellow('stderr:'));
+      logger.error(colorize('yellow', 'stderr:'));
       logger.error(String(error.stderr));
     }
 
-    logger.error(chalk.yellow('------------------------------------'));
+    logger.error(colorize('yellow', '------------------------------------'));
 
     process.exitCode = 1;
   } else if (shouldLog(args)) {
     const duration = args.duration;
     const durationInSecs = Math.round(((duration[0] * NS_PER_SEC + duration[1]) / NS_PER_SEC) * 100) / 100;
     logger.error(
-      `finished '${colorizeTaskName(args.name)}' in ${chalk.yellow(String(durationInSecs) + 's')} with ${chalk.red(
-        'errors',
-      )}`,
+      `finished '${colorizeTaskName(args.name)}' in ${colorize('yellow', String(durationInSecs) + 's')} with ${colorize('red', 'errors')}`,
     );
     process.exitCode = 1;
   }
@@ -107,7 +105,7 @@ undertaker.on('error', function (args: UndertakerEndEventArgs & { error: unknown
 
 process.on('exit', code => {
   if (code !== 0) {
-    logger.error(chalk.dim(`Error previously detected. See above for error messages.`));
+    logger.error(colorize('dim', `Error previously detected. See above for error messages.`));
   }
 
   if (Object.keys(tasksInProgress).length > 0) {

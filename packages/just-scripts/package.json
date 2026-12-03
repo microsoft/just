@@ -22,17 +22,16 @@
     "test:update": "yarn test --updateSnapshot"
   },
   "engines": {
-    "node": ">=22.18.0"
+    "node": "^24.11.0 || >=26"
   },
   "dependencies": {
     "@types/tar-fs": "^2.0.4",
-    "chalk": "catalog:prod",
     "fs-extra": "catalog:prod",
     "glob": "^14.0.0",
     "just-task": "workspace:^",
     "nano-spawn": "catalog:prod",
     "p-limit": "^7.3.1",
-    "supports-color": "^8.1.0",
+    "supports-color": "catalog:prod",
     "webpack-merge": "^6.0.1"
   },
   "peerDependencies": {
@@ -176,7 +175,6 @@
   "devDependencies": {
     "@microsoft/api-extractor": "catalog:dev",
     "@microsoft/just-internal-scripts": "workspace:^",
-    "@types/supports-color": "^8.1.1",
     "async-done": "^2.0.0",
     "autoprefixer": "catalog:dev",
     "cross-env": "catalog:dev",

@@ -2,14 +2,14 @@
   "changes": [
     {
       "type": "major",
-      "comment": "Require Node 22",
+      "comment": "Require Node 24",
       "packageName": "just-scripts",
       "email": "elcraig@microsoft.com",
       "dependentChangeType": "patch"
     },
     {
       "type": "major",
-      "comment": "Require Node 22",
+      "comment": "Require Node 24",
       "packageName": "just-task",
       "email": "elcraig@microsoft.com",
       "dependentChangeType": "patch"

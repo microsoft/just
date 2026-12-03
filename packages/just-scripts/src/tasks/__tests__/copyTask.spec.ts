@@ -1,6 +1,6 @@
-import { beforeAll, describe, expect, it, jest, afterEach } from '@jest/globals';
+import { describe, expect, it, jest, afterEach } from '@jest/globals';
 import mockfs from 'mock-fs';
-import fse from 'fs-extra';
+import fs from 'fs';
 import { Readable } from 'stream';
 import { copyTask } from '../copyTask';
 import { callTaskForTest } from './callTaskForTest';
@@ -13,12 +13,6 @@ jest.mock('just-task/lib/logger');
 const itWindows = process.platform === 'win32' ? it : it.skip;
 
 describe('copyTask', () => {
-  beforeAll(async () => {
-    // Load the ESM-only `p-limit` used by copyTask up front, since it can't be loaded from disk
-    // while mock-fs is active.
-    await import('p-limit');
-  });
-
   afterEach(() => {
     mockfs.restore();
     // a couple tests mock additional functions
@@ -32,10 +26,10 @@ describe('copyTask', () => {
     });
     const task = copyTask({ paths: ['src/file1.txt', 'src/file2.txt'], dest: 'out' });
     await callTaskForTest(task);
-    expect(fse.existsSync('out/file1.txt')).toBe(true);
-    expect(fse.existsSync('out/file2.txt')).toBe(true);
+    expect(fs.existsSync('out/file1.txt')).toBe(true);
+    expect(fs.existsSync('out/file2.txt')).toBe(true);
     // Literal file paths are copied directly into `dest` without recreating their source directory.
-    expect(fse.existsSync('out/src')).toBe(false);
+    expect(fs.existsSync('out/src')).toBe(false);
   });
 
   it('copies files matching glob patterns', async () => {
@@ -46,9 +40,9 @@ describe('copyTask', () => {
     });
     const task = copyTask({ paths: ['src/*.ts'], dest: 'out' });
     await callTaskForTest(task);
-    expect(fse.existsSync('out/a.ts')).toBe(true);
-    expect(fse.existsSync('out/b.ts')).toBe(true);
-    expect(fse.existsSync('out/c.js')).toBe(false);
+    expect(fs.existsSync('out/a.ts')).toBe(true);
+    expect(fs.existsSync('out/b.ts')).toBe(true);
+    expect(fs.existsSync('out/c.js')).toBe(false);
   });
 
   it('recursively copies directory contents, preserving nested structure', async () => {
@@ -59,9 +53,9 @@ describe('copyTask', () => {
     });
     const task = copyTask({ paths: ['src'], dest: 'out' });
     await callTaskForTest(task);
-    expect(fse.existsSync('out/a.txt')).toBe(true);
-    expect(fse.existsSync('out/sub/b.txt')).toBe(true);
-    expect(fse.existsSync('out/sub/deep/c.txt')).toBe(true);
+    expect(fs.existsSync('out/a.txt')).toBe(true);
+    expect(fs.existsSync('out/sub/b.txt')).toBe(true);
+    expect(fs.existsSync('out/sub/deep/c.txt')).toBe(true);
   });
 
   it('copies files matching a globstar pattern', async () => {
@@ -73,10 +67,10 @@ describe('copyTask', () => {
     });
     const task = copyTask({ paths: ['src/**/*.txt'], dest: 'out' });
     await callTaskForTest(task);
-    expect(fse.existsSync('out/a.txt')).toBe(true);
-    expect(fse.existsSync('out/sub/b.txt')).toBe(true);
-    expect(fse.existsSync('out/sub/deep/c.txt')).toBe(true);
-    expect(fse.existsSync('out/sub/d.js')).toBe(false);
+    expect(fs.existsSync('out/a.txt')).toBe(true);
+    expect(fs.existsSync('out/sub/b.txt')).toBe(true);
+    expect(fs.existsSync('out/sub/deep/c.txt')).toBe(true);
+    expect(fs.existsSync('out/sub/d.js')).toBe(false);
   });
 
   it('does not copy a file more than once for a recursive (**) pattern', async () => {
@@ -89,11 +83,11 @@ describe('copyTask', () => {
     // matched directories must not re-enqueue files that the pattern already matched, otherwise the
     // same destination is written multiple times concurrently (wasteful and a corruption race).
     const writtenDestinations: string[] = [];
-    const realCreateWriteStream = fse.createWriteStream;
-    jest.spyOn(fse, 'createWriteStream').mockImplementation(((destPath: string, ...args: unknown[]) => {
+    const realCreateWriteStream = fs.createWriteStream;
+    jest.spyOn(fs, 'createWriteStream').mockImplementation(((destPath: string, ...args: unknown[]) => {
       writtenDestinations.push(destPath);
       return (realCreateWriteStream as (...a: unknown[]) => unknown)(destPath, ...args);
-    }) as typeof fse.createWriteStream);
+    }) as typeof fs.createWriteStream);
 
     const task = copyTask({ paths: ['src/**/*'], dest: 'out' });
     await callTaskForTest(task);
@@ -111,7 +105,7 @@ describe('copyTask', () => {
     // as-is, copyTask normalizes the separators to `/` before matching.
     const task = copyTask({ paths: ['src\\sub\\file.txt'], dest: 'out' });
     await callTaskForTest(task);
-    expect(fse.existsSync('out/file.txt')).toBe(true);
+    expect(fs.existsSync('out/file.txt')).toBe(true);
   });
 
   it('preserves subdirectory structure under a wildcard path segment', async () => {
@@ -123,8 +117,8 @@ describe('copyTask', () => {
     // directory names are preserved relative to `dest`.
     const task = copyTask({ paths: ['src/*/file.txt'], dest: 'out' });
     await callTaskForTest(task);
-    expect(fse.existsSync('out/sub1/file.txt')).toBe(true);
-    expect(fse.existsSync('out/sub2/file.txt')).toBe(true);
+    expect(fs.existsSync('out/sub1/file.txt')).toBe(true);
+    expect(fs.existsSync('out/sub2/file.txt')).toBe(true);
   });
 
   it('strips the literal directory prefix before the first wildcard', async () => {
@@ -136,9 +130,9 @@ describe('copyTask', () => {
     // copied directly into `dest` without the `assets/img` prefix.
     const task = copyTask({ paths: ['assets/img/*.png'], dest: 'out' });
     await callTaskForTest(task);
-    expect(fse.existsSync('out/a.png')).toBe(true);
-    expect(fse.existsSync('out/b.png')).toBe(true);
-    expect(fse.existsSync('out/assets/img/a.png')).toBe(false);
+    expect(fs.existsSync('out/a.png')).toBe(true);
+    expect(fs.existsSync('out/b.png')).toBe(true);
+    expect(fs.existsSync('out/assets/img/a.png')).toBe(false);
   });
 
   it.each([
@@ -155,11 +149,11 @@ describe('copyTask', () => {
     // `dest` rather than escaping it via `../` relative paths.
     const task = copyTask({ paths: [pattern], dest: 'out' });
     await callTaskForTest(task);
-    expect(fse.existsSync('out/file1.txt')).toBe(true);
-    expect(fse.existsSync('out/file2.txt')).toBe(true);
+    expect(fs.existsSync('out/file1.txt')).toBe(true);
+    expect(fs.existsSync('out/file2.txt')).toBe(true);
     // Regression guard: files must not be written outside `dest`.
-    expect(fse.existsSync('file1.txt')).toBe(false);
-    expect(fse.existsSync('file2.txt')).toBe(false);
+    expect(fs.existsSync('file1.txt')).toBe(false);
+    expect(fs.existsSync('file2.txt')).toBe(false);
   });
 
   it('creates destination directory if it does not exist', async () => {
@@ -168,7 +162,7 @@ describe('copyTask', () => {
     });
     const task = copyTask({ paths: ['src/file.txt'], dest: 'nested/output/dir' });
     await callTaskForTest(task);
-    expect(fse.existsSync('nested/output/dir/file.txt')).toBe(true);
+    expect(fs.existsSync('nested/output/dir/file.txt')).toBe(true);
   });
 
   it('copies full file contents without truncation', async () => {
@@ -180,17 +174,17 @@ describe('copyTask', () => {
     });
     const task = copyTask({ paths: ['src/large.txt'], dest: 'out' });
     await callTaskForTest(task);
-    expect(fse.readFileSync('out/large.txt', 'utf8')).toBe(largeContent);
+    expect(fs.readFileSync('out/large.txt', 'utf8')).toBe(largeContent);
   });
 
   it('propagates read errors', async () => {
     mockfs({
       'src/file.txt': 'content',
     });
-    jest.spyOn(fse, 'createReadStream').mockImplementation(() => {
+    jest.spyOn(fs, 'createReadStream').mockImplementation(() => {
       const readStream = new Readable({ read() {} });
       process.nextTick(() => readStream.destroy(new Error('read failed')));
-      return readStream as ReturnType<typeof fse.createReadStream>;
+      return readStream as ReturnType<typeof fs.createReadStream>;
     });
     const task = copyTask({ paths: ['src/file.txt'], dest: 'out' });
     await expect(callTaskForTest(task)).rejects.toThrow('read failed');

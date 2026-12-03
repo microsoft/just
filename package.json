@@ -8,7 +8,7 @@
     "url": "https://github.com/microsoft/just"
   },
   "engines": {
-    "node": ">=22.18.0 || >=24"
+    "node": "^24.11.0 || >=26"
   },
   "workspaces": {
     "packages": [
@@ -45,9 +45,9 @@
     "@eslint/js": "^10.0.0",
     "@jest/globals": "catalog:dev",
     "@microsoft/api-extractor": "catalog:dev",
-    "@types/fs-extra": "^11.0.0",
+    "@types/fs-extra": "^11.0.4",
     "@types/mock-fs": "^4.13.1",
-    "@types/node": "^22.0.0",
+    "@types/node": "^24.0.0",
     "beachball": "^2.65.5",
     "eslint": "catalog:dev",
     "eslint-config-prettier": "^10.0.0",
@@ -64,7 +64,7 @@
   },
   "resolutions": {
     "@types/chokidar/chokidar@*": "^3.0.0",
-    "@types/node@*": "^22.0.0",
+    "@types/node@*": "^24.0.0",
     "node-gyp": "ignore:"
   },
   "rationale": {

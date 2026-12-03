@@ -1,6 +1,6 @@
+import fs from 'fs';
 import path from 'path';
 import type { PackageJson } from '../interfaces/PackageJson';
-import fse from 'fs-extra';
 
 /**
  * Reads and parses the package.json file from the given folder.
@@ -9,8 +9,9 @@ import fse from 'fs-extra';
  */
 export function readPackageJson(folderPath: string): PackageJson | undefined {
   const packageJsonPath = path.join(folderPath, 'package.json');
-  if (fse.existsSync(packageJsonPath)) {
-    return (fse.readJsonSync(packageJsonPath, { throws: false }) as PackageJson) || undefined;
+  try {
+    return (JSON.parse(fs.readFileSync(packageJsonPath, 'utf8').replace(/^\uFEFF/, '')) as PackageJson) || undefined;
+  } catch {
+    return undefined;
   }
-  return undefined;
 }

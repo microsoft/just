@@ -4,14 +4,14 @@
   "private": true,
   "description": "just doc site",
   "engines": {
-    "node": ">=22.18.0"
+    "node": "^24.11.0 || >=26"
   },
   "scripts": {
     "build": "vuepress build . --dest dist",
     "dev": "vuepress dev ."
   },
   "devDependencies": {
-    "@types/node": "22",
+    "@types/node": "24",
     "@vuepress/bundler-vite": "^2.0.0-rc.26",
     "@vuepress/plugin-search": "^2.0.0-rc.120",
     "@vuepress/theme-default": "^2.0.0-rc.120",

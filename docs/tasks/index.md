@@ -27,7 +27,7 @@ task('sayhello', function () {
 
 ## Defining tasks in style with TypeScript
 
-Node.js **22.18.0 or newer** can load TypeScript directly without `ts-node` using native [type stripping](https://nodejs.org/docs/latest-v22.x/api/typescript.html#type-stripping). Place tasks inside `just.config.ts` in your root folder (next to package.json). If your package sets `"type": "commonjs"`, use `just.config.mts` for ES module syntax instead.
+Node.js 24+ can load TypeScript directly without `ts-node` using native [type stripping](https://nodejs.org/docs/latest-v24.x/api/typescript.html#type-stripping). Place tasks inside `just.config.ts` in your root folder (next to package.json). If your package sets `"type": "commonjs"`, use `just.config.mts` for ES module syntax instead.
 
 ```ts
 // ES Module style
@@ -42,7 +42,7 @@ task('sayhello', function () {
 
 Just discovers `just.config.js`, `.cjs`, `.ts`, `.cts`, `.mjs`, and `.mts`, plus the legacy `just-task.js`. Use `.mjs` or `.mts` for explicit ES modules, or `.cjs` or `.cts` for explicit CommonJS. ES module configs can use top-level `await`.
 
-Node strips types but does not type-check or read `tsconfig.json`. Use `import type` for type-only imports and explicit extensions for relative ES module imports, such as `import './tasks.ts'`. Syntax that requires transformation, such as enums and parameter properties, must be rewritten or compiled ahead of time. See [Node's type stripping documentation](https://nodejs.org/docs/latest-v22.x/api/typescript.html#type-stripping) for the full syntax restrictions.
+Node strips types but does not type-check or read `tsconfig.json`. Use `import type` for type-only imports and explicit extensions for relative ES module imports, such as `import './tasks.ts'`. Syntax that requires transformation, such as enums and parameter properties, must be rewritten or compiled ahead of time. See [Node's type stripping documentation](https://nodejs.org/docs/latest-v24.x/api/typescript.html#type-stripping) for the full syntax restrictions.
 
 ## Run it!
 

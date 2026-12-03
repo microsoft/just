@@ -1,5 +1,6 @@
-import fse from 'fs-extra';
+import fsPromises from 'fs/promises';
 import path from 'path';
+import pLimit from 'p-limit';
 import type { TaskFunction } from 'just-task';
 import { logger } from 'just-task';
 
@@ -26,10 +27,10 @@ export function cleanTask(options?: CleanTaskOptions): TaskFunction {
   return async function clean() {
     logger.info(`Removing [${paths.map(p => path.relative(process.cwd(), p)).join(', ')}]`);
 
-    // p-limit is ESM and must be async imported from CJS
-    const pLimit = (await import('p-limit')).default;
     const limiter = pLimit(limit);
 
-    await Promise.all(paths.map(cleanPath => limiter(() => fse.remove(cleanPath))));
+    await Promise.all(
+      paths.map(cleanPath => limiter(() => fsPromises.rm(cleanPath, { recursive: true, force: true }))),
+    );
   };
 }

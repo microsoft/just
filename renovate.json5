@@ -6,7 +6,7 @@
     "github>microsoft/beachball//renovate/presets/groupMore",
     "github>microsoft/beachball//renovate/presets/groupTypes",
     "github>microsoft/beachball//renovate/presets/keepFresh",
-    "github>microsoft/beachball//renovate/presets/restrictNode(22)"
+    "github>microsoft/beachball//renovate/presets/restrictNode(24)"
   ],
 
   "labels": ["renovate"],

@@ -1,5 +1,6 @@
 import path from 'path';
-import { readFile, writeFile, copy, ensureDir, ensureSymlink } from 'fs-extra';
+import fse from 'fs-extra';
+import fsPromises from 'fs/promises';
 import type { CopyInstruction, CopyConfig } from './CopyInstruction';
 import { arrayify } from '../arrayUtils/arrayify';
 
@@ -24,7 +25,7 @@ function validateConfig(copyInstructions: CopyInstruction[]) {
 
 function createDirectories(copyInstructions: CopyInstruction[]) {
   const directories = new Set(copyInstructions.map(instruction => path.dirname(instruction.destinationFilePath)));
-  return Promise.all([...directories].map(d => ensureDir(d)));
+  return Promise.all([...directories].map(directory => fsPromises.mkdir(directory, { recursive: true })));
 }
 
 async function executeSingleCopyInstruction(copyInstruction: CopyInstruction) {
@@ -32,13 +33,14 @@ async function executeSingleCopyInstruction(copyInstruction: CopyInstruction) {
 
   // source and dest are 1-to-1?  perform binary copy or symlink as desired.
   if (sourceFileNames.length === 1) {
+    // Use fs-extra here due to complex internals
     if (copyInstruction.symlink) {
-      return ensureSymlink(path.resolve(sourceFileNames[0]), copyInstruction.destinationFilePath);
+      return fse.ensureSymlink(path.resolve(sourceFileNames[0]), copyInstruction.destinationFilePath);
     }
-    return copy(sourceFileNames[0], copyInstruction.destinationFilePath);
+    return fse.copy(sourceFileNames[0], copyInstruction.destinationFilePath);
   }
 
   // perform text merge operation.
-  const sourceFiles = await Promise.all(sourceFileNames.map(fileName => readFile(fileName)));
-  return writeFile(copyInstruction.destinationFilePath, sourceFiles.join('\n'));
+  const sourceFiles = await Promise.all(sourceFileNames.map(fileName => fsPromises.readFile(fileName)));
+  return fsPromises.writeFile(copyInstruction.destinationFilePath, sourceFiles.join('\n'));
 }

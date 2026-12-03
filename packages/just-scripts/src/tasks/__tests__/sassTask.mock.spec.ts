@@ -89,6 +89,7 @@ describe('sassTask (mocked)', () => {
     it('does nothing if no scss files found', async () => {
       const task = sassTask({ createSourceModule: mockCreateSourceModule });
       await callTaskForTest(task);
+      expect(mockGlobSync).toHaveBeenCalledWith('src/**/*.scss', { absolute: true, cwd: process.cwd() });
       expect(mockSassModule.compile).not.toHaveBeenCalled();
       expect(mockSassModule.render).not.toHaveBeenCalled();
     });

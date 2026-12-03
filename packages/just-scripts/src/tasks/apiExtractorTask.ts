@@ -1,5 +1,5 @@
 import { logger, type TaskFunction } from 'just-task';
-import fs from 'fs-extra';
+import fs from 'fs';
 import path from 'path';
 import { tryRequire } from '../tryRequire';
 import type * as ApiExtractorTypes from '@microsoft/api-extractor';
@@ -97,7 +97,7 @@ export function apiExtractorUpdateTask(options: ApiExtractorOptions): TaskFuncti
     }
 
     logger.warn(`- Update API: API file is out of date, updating...`);
-    fs.mkdirpSync(path.dirname(context.config.reportFilePath)); // ensure destination exists
+    fs.mkdirSync(path.dirname(context.config.reportFilePath), { recursive: true }); // ensure destination exists
     fs.copyFileSync(context.config.reportTempFilePath, context.config.reportFilePath);
 
     logger.info(`- Update API: successfully updated API file, verifying the updates...`);

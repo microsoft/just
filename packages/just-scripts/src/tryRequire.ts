@@ -1,7 +1,6 @@
 import { logger, resolve } from 'just-task';
-import fse from 'fs-extra';
 import path from 'path';
-import type { PackageJson } from './interfaces/PackageJson';
+import { readPackageJson } from './utils/readPackageJson';
 
 /**
  * Try requiring a module, respecting the resolution logic from {@link resolve} and including
@@ -37,7 +36,11 @@ export function resolveWrapper(modulePath: string): string | null {
  */
 export function resolveBin(pkgName: string, binName?: string): string | null {
   const packageJsonPath = resolveWrapper(`${pkgName}/package.json`);
-  const packageJson = packageJsonPath && (fse.readJsonSync(packageJsonPath, { throws: false }) as PackageJson | null);
+  if (!packageJsonPath) {
+    return null;
+  }
+
+  const packageJson = readPackageJson(path.dirname(packageJsonPath));
   if (!packageJson) {
     return null;
   }
