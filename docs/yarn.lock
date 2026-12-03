@@ -271,7 +271,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@microsoft/just-docs@workspace:."
   dependencies:
-    "@types/node": "npm:22"
+    "@types/node": "npm:24"
     "@vuepress/bundler-vite": "npm:^2.0.0-rc.26"
     "@vuepress/plugin-search": "npm:^2.0.0-rc.120"
     "@vuepress/theme-default": "npm:^2.0.0-rc.120"
@@ -644,16 +644,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:22":
-  version: 22.20.5
-  resolution: "@types/node@npm:22.20.5"
-  dependencies:
-    undici-types: "npm:~6.21.0"
-  checksum: 10c0/0cf61a89c6a69917ab49f976a6bb11a29e3b348a6ae19f5827ceb91d3ade781faab58dcf3b8fa625f975f5d7536b9166ff94e8250c29272c667164f77c28fa88
-  languageName: node
-  linkType: hard
-
-"@types/node@npm:^24.9.2":
+"@types/node@npm:24, @types/node@npm:^24.9.2":
   version: 24.19.2
   resolution: "@types/node@npm:24.19.2"
   dependencies:
@@ -3175,13 +3166,6 @@ __metadata:
   version: 7.24.6
   resolution: "undici-types@npm:7.24.6"
   checksum: 10c0/d9cd8befb643ac904615c280a095ba4240531f6bb4a5e75a22a7483630ca8d3f1016d2ab6ace6ceda1f63b3a2db2fe037fafe121d6917a0187573aa548ff78ca
-  languageName: node
-  linkType: hard
-
-"undici-types@npm:~6.21.0":
-  version: 6.21.0
-  resolution: "undici-types@npm:6.21.0"
-  checksum: 10c0/c01ed51829b10aa72fc3ce64b747f8e74ae9b60eafa19a7b46ef624403508a54c526ffab06a14a26b3120d055e1104d7abe7c9017e83ced038ea5cf52f8d5e04
   languageName: node
   linkType: hard
 
