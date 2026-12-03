@@ -135,4 +135,29 @@ describe('nodeExecTask', () => {
       });
     });
   });
+
+  it('inherits output streams when input is provided', async () => {
+    const task = nodeExecTask({
+      args: ['-e', 'process.stdin.resume();'],
+      spawnOptions: { input: 'hello stdin' },
+    });
+    await callTaskForTest(task);
+
+    expect(nanoSpawn).toHaveBeenCalledWith(
+      process.execPath,
+      ['-e', 'process.stdin.resume();'],
+      expect.objectContaining({ input: 'hello stdin', stdout: 'inherit', stderr: 'inherit' }),
+    );
+  });
+
+  it.each(['hello\nstdin', ''])('passes input %j while allowing output overrides', async input => {
+    const task = nodeExecTask({
+      args: ['-e', 'process.stdin.on("data", chunk => { process.stdout.write(chunk); process.stderr.write(chunk); });'],
+      spawnOptions: { input, stdout: 'pipe', stderr: 'pipe' },
+    });
+    await callTaskForTest(task);
+
+    expect(lastResult?.stdout).toBe(input);
+    expect(lastResult?.stderr).toBe(input);
+  });
 });

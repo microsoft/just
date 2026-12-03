@@ -35,6 +35,8 @@ export interface NodeExecTaskOptions {
 export function nodeExecTask(options: NodeExecTaskOptions): TaskFunction {
   return async function () {
     const { spawnOptions } = options;
+    const stdioOptions: SpawnOptions =
+      spawnOptions?.input === undefined ? { stdio: 'inherit' } : { stdout: 'inherit', stderr: 'inherit' };
     const nodeExecPath = process.execPath;
 
     const args = [...(options.args || [])];
@@ -43,6 +45,6 @@ export function nodeExecTask(options: NodeExecTaskOptions): TaskFunction {
     logger.info(['Executing:', nodeExecPath, ...args].join(' '));
 
     const nanoSpawn = (await import('nano-spawn')).default;
-    await nanoSpawn(nodeExecPath, args, { stdio: 'inherit', env, ...spawnOptions });
+    await nanoSpawn(nodeExecPath, args, { ...stdioOptions, env, ...spawnOptions });
   };
 }

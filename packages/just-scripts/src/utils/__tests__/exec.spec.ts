@@ -17,6 +17,16 @@ describe('spawnNode', () => {
     expect(result.stdout).toContain('hello arg1 arg2');
   });
 
+  it.each(['hello\nstdin', ''])('passes input %j while allowing output overrides', async input => {
+    const result = await spawnNode(
+      '-e',
+      ['process.stdin.on("data", chunk => { process.stdout.write(chunk); process.stderr.write(chunk); });'],
+      { input, stdout: 'pipe', stderr: 'pipe' },
+    );
+    expect(result.stdout).toBe(input);
+    expect(result.stderr).toBe(input);
+  });
+
   it('passes nodeArgs to the command', async () => {
     const mockScript = getMockScript('mock-success.js');
     const result = await spawnNode(mockScript, ['arg1', 'arg2'], {
