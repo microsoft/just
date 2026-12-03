@@ -1,6 +1,6 @@
 import { defineUserConfig } from 'vuepress';
 import { viteBundler } from '@vuepress/bundler-vite';
-import { defaultTheme, type SidebarItemOptions } from '@vuepress/theme-default';
+import { themeClassic, type SidebarItemOptions } from '@vuepress/theme-classic';
 import { searchPlugin } from '@vuepress/plugin-search';
 
 export default defineUserConfig({
@@ -12,7 +12,7 @@ export default defineUserConfig({
 
   plugins: [searchPlugin()],
 
-  theme: defaultTheme({
+  theme: themeClassic({
     repo: 'microsoft/just',
     editLink: false,
     contributors: false,
