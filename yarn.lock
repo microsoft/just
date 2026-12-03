@@ -6614,10 +6614,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"nano-spawn@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "nano-spawn@npm:2.1.0"
-  checksum: 10c0/3becc67ed9ab630b6572feab69a4ef468891ad1f89d5c8643f14a2044cf32ba64533033506208039b1e3d9ddcb2f5f4f87ec360f13b3c4f0774304aedf0f0290
+"nano-spawn@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "nano-spawn@npm:3.0.0"
+  checksum: 10c0/9a5e3c31b49eee66713871924bbfd4e8259f53ac93acfd7a023a6d961707f89b1e3dd76912d093dfc8228841fda956f6108c8c46926a2e2933f8e0547ca5e427
   languageName: node
   linkType: hard
 
