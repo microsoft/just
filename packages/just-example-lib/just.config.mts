@@ -20,7 +20,6 @@ import {
   series,
   task,
   tscTask,
-  watch,
   webpackCliTask,
   webpackDevServerTask,
   webpackTask,
@@ -159,20 +158,5 @@ task('copy:all', series('copy', 'copy:instructions', 'copy:verify'));
 
 // Lump bundle and the other random tasks under "test" since they're really tests
 task('test', series(parallel('test:jest', 'customNodeTask'), 'bundle', 'tar', 'copy:all'));
-
-task(
-  'watch1',
-  parallel(
-    () => watch(['./src/**/*.js'], pth => console.log('js update', pth)),
-    () => watch(['./src/**/*.ts'], pth => console.log('ts update', pth)),
-  ),
-);
-
-task('watch2', () => {
-  const watcher = watch(['./src/**/*.js']);
-  watcher.on('change', (evt, file) => {
-    console.log(file, 'is changed', evt);
-  });
-});
 
 task('start', webpackDevServerTask());

@@ -5,11 +5,8 @@
 ```ts
 
 import type { Arguments } from 'yargs-parser';
-import type { FSWatcher } from 'chokidar';
-import type { Stats } from 'fs';
 import type { TaskCallback } from 'undertaker';
 import Undertaker from 'undertaker';
-import type { WatchOptions } from 'chokidar';
 
 // @public
 export function addResolvePath(pathName: string): void;
@@ -123,17 +120,6 @@ export type TaskFunctionResult = ReturnType<Undertaker.TaskFunction>;
 
 // @public (undocumented)
 export const undertaker: Undertaker;
-
-// Warning: (ae-forgotten-export) The symbol "WatchListener" needs to be exported by the entry point index.d.ts
-//
-// @public (undocumented)
-export function watch(globs: string | string[], listener?: WatchListener): FSWatcher;
-
-// @public (undocumented)
-export function watch(globs: string | string[], options?: WatchOptions, listener?: WatchListener): FSWatcher;
-
-// @public (undocumented)
-type WatchListener = (path: string, stats?: Stats) => void;
 
 // (No @packageDocumentation comment for this package)
 
