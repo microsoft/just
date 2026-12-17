@@ -25,10 +25,7 @@ docs/.yarn/*
 .yarn/*
 !.yarn/releases
 !.yarn/plugins
-.yarn/plugins/*
-!.yarn/plugins/@yarnpkg
-.yarn/plugins/@yarnpkg/*
-!.yarn/plugins/@yarnpkg/plugin-npmrc.cjs
+!.yarn/plugins
 
 # Binary files
 *.tgz
