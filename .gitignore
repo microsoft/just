@@ -7,6 +7,7 @@ yarn-error.log*
 .DS_Store
 
 node_modules
+.npmrc
 lib
 lib-commonjs
 lib-amd
@@ -23,6 +24,11 @@ pr-description.md
 docs/.yarn/*
 .yarn/*
 !.yarn/releases
+!.yarn/plugins
+.yarn/plugins/*
+!.yarn/plugins/@yarnpkg
+.yarn/plugins/@yarnpkg/*
+!.yarn/plugins/@yarnpkg/plugin-npmrc.cjs
 
 # Binary files
 *.tgz

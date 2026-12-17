@@ -2,12 +2,8 @@
 /** @type {import('beachball').BeachballConfig} */
 const config = {
   commit: false,
-  // TODO (release): change back to major
-  disallowedChangeTypes: ['prerelease'],
-  // TODO (release): remove
-  canaryName: 'alpha',
-  // TODO (release): remove
-  tag: 'next',
+  // Preserve both existing changelog formats with Beachball v3.
+  generateChangelog: true,
   groupChanges: true,
   ignorePatterns: [
     '.*ignore',

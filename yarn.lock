@@ -1392,6 +1392,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@microsoft/esrp-npm-release@npm:0.1.7":
+  version: 0.1.7
+  resolution: "@microsoft/esrp-npm-release@npm:0.1.7"
+  bin:
+    esrp-npm-release: bin/esrp-npm-release.js
+  checksum: 10c0/db2f332ae42df5684480fa5dbd6751712ecc3f41c1073608b835a48cdb48a3534e87ad8ab0265859dffd6b0bab5980e4dccd478b2280051544d0ce3f05e16bb8
+  languageName: node
+  linkType: hard
+
 "@microsoft/just-internal-scripts@workspace:^, @microsoft/just-internal-scripts@workspace:scripts":
   version: 0.0.0-use.local
   resolution: "@microsoft/just-internal-scripts@workspace:scripts"
@@ -1405,10 +1414,11 @@ __metadata:
     "@eslint/js": "npm:^10.0.0"
     "@jest/globals": "catalog:dev"
     "@microsoft/api-extractor": "catalog:dev"
+    "@microsoft/esrp-npm-release": "npm:0.1.7"
     "@types/fs-extra": "npm:^11.0.4"
     "@types/mock-fs": "npm:^4.13.1"
     "@types/node": "npm:^24.0.0"
-    beachball: "npm:^2.65.5"
+    beachball: "npm:3.0.0-alpha.12"
     eslint: "catalog:dev"
     eslint-config-prettier: "npm:^10.0.0"
     globals: "npm:^17.0.0"
@@ -3149,23 +3159,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"beachball@npm:^2.65.5":
-  version: 2.66.0
-  resolution: "beachball@npm:2.66.0"
+"beachball@npm:3.0.0-alpha.12":
+  version: 3.0.0-alpha.12
+  resolution: "beachball@npm:3.0.0-alpha.12"
   dependencies:
     "@vercel/detect-agent": "npm:^1.2.1"
-    cosmiconfig: "npm:^9.0.1"
-    execa: "npm:^5.1.1"
-    minimatch: "npm:^3.1.5"
-    p-graph: "npm:^1.3.0"
+    commander: "npm:^14.0.3"
+    nano-spawn: "npm:^2.1.0"
+    p-graph: "npm:^3.0.0-alpha.9"
     p-limit: "npm:^3.1.0"
     prompts: "npm:^2.4.2"
     semver: "npm:^7.7.4"
-    workspace-tools: "npm:^0.41.6"
-    yargs-parser: "npm:^21.1.1"
+    workspace-tools: "npm:^0.42.0"
   bin:
     beachball: bin/beachball.js
-  checksum: 10c0/0564026648baced64f6f92b19d12aeb883abe5c55dfa05f3b612635eae8312a487cdef6664d39932d80156364fc95bd13f935687ffa6445ca62ba8917da5e12d
+    beachball-auth-helper: bin/beachball-auth-helper.js
+  checksum: 10c0/e75b65c38f653300b6196e64cab3390618004ff8c1eea432388425fe579709aad6cf3cfd17b84ca0b091b2b07cd9d89748347a8c2269cfbd04b0d373449d8e85
   languageName: node
   linkType: hard
 
@@ -3207,16 +3216,6 @@ __metadata:
   version: 1.0.0
   resolution: "boolbase@npm:1.0.0"
   checksum: 10c0/e4b53deb4f2b85c52be0e21a273f2045c7b6a6ea002b0e139c744cb6f95e9ec044439a52883b0d74dedd1ff3da55ed140cfdddfed7fb0cccbed373de5dce1bcf
-  languageName: node
-  linkType: hard
-
-"brace-expansion@npm:^1.1.7":
-  version: 1.1.22
-  resolution: "brace-expansion@npm:1.1.22"
-  dependencies:
-    balanced-match: "npm:^1.0.0"
-    concat-map: "npm:0.0.1"
-  checksum: 10c0/79efabb798348e385f3ec6a0b1cb86811bd164db7b1a25501067de5c436781c2c74cb3cdcf7f9c0f497a6219e7e0d9ee327341c74aa1eb1f178ba690e7202dea
   languageName: node
   linkType: hard
 
@@ -3544,13 +3543,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"concat-map@npm:0.0.1":
-  version: 0.0.1
-  resolution: "concat-map@npm:0.0.1"
-  checksum: 10c0/c996b1cfdf95b6c90fee4dae37e332c8b6eb7d106430c17d538034c0ad9a1630cb194d2ab37293b1bdd4d779494beee7786d586a50bd9376fd6f7bcc2bd4c98f
-  languageName: node
-  linkType: hard
-
 "connect-history-api-fallback@npm:^2.0.0":
   version: 2.0.0
   resolution: "connect-history-api-fallback@npm:2.0.0"
@@ -3593,7 +3585,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cosmiconfig@npm:^9.0.0, cosmiconfig@npm:^9.0.1, cosmiconfig@npm:^9.0.2":
+"cosmiconfig@npm:^9.0.0, cosmiconfig@npm:^9.0.2":
   version: 9.0.2
   resolution: "cosmiconfig@npm:9.0.2"
   dependencies:
@@ -5865,14 +5857,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"js-yaml@npm:^4.1.0, js-yaml@npm:^4.2.0":
-  version: 4.3.2
-  resolution: "js-yaml@npm:4.3.2"
+"js-yaml@npm:^4.1.0, js-yaml@npm:^4.3.2":
+  version: 4.3.3
+  resolution: "js-yaml@npm:4.3.3"
   dependencies:
     argparse: "npm:^2.0.1"
   bin:
     js-yaml: bin/js-yaml.js
-  checksum: 10c0/dedd34c2e8fef1d504687f1bc94ed0ee1311a1f78770fa2800352c6d59c635ccf555009d74e9afe529ae62199da2b1ccef30e53dc84dcd8d2d8187c22574bc97
+  checksum: 10c0/263e4a8fbb922b005e4a5bd171b5695e3fb3e1f689b9cb63cbf07a004289a37ce4dcdd3e5b2a414fbf00d29d2be5734484598dfb4c50235622d71b08b9bc0894
   languageName: node
   linkType: hard
 
@@ -6433,15 +6425,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^3.1.5":
-  version: 3.1.5
-  resolution: "minimatch@npm:3.1.5"
-  dependencies:
-    brace-expansion: "npm:^1.1.7"
-  checksum: 10c0/2ecbdc0d33f07bddb0315a8b5afbcb761307a8778b48f0b312418ccbced99f104a2d17d8aca7573433c70e8ccd1c56823a441897a45e384ea76ef401a26ace70
-  languageName: node
-  linkType: hard
-
 "minimatch@npm:^9.0.4, minimatch@npm:^9.0.9":
   version: 9.0.9
   resolution: "minimatch@npm:9.0.9"
@@ -6541,6 +6524,13 @@ __metadata:
   bin:
     multicast-dns: cli.js
   checksum: 10c0/5120171d4bdb1577764c5afa96e413353bff530d1b37081cb29cccc747f989eb1baf40574fe8e27060fc1aef72b59c042f72b9b208413de33bcf411343c69057
+  languageName: node
+  linkType: hard
+
+"nano-spawn@npm:^2.1.0":
+  version: 2.1.0
+  resolution: "nano-spawn@npm:2.1.0"
+  checksum: 10c0/3becc67ed9ab630b6572feab69a4ef468891ad1f89d5c8643f14a2044cf32ba64533033506208039b1e3d9ddcb2f5f4f87ec360f13b3c4f0774304aedf0f0290
   languageName: node
   linkType: hard
 
@@ -6756,10 +6746,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"p-graph@npm:^1.3.0":
-  version: 1.3.0
-  resolution: "p-graph@npm:1.3.0"
-  checksum: 10c0/cb8cf29ae956fd697afc656e1c753991ff2c6e1fde170ee8a31399a89f883901ae34f5e564b7e99de523215a7d85c307fa92a7b9f90f895e78940ccadd31b1ad
+"p-graph@npm:^3.0.0-alpha.9":
+  version: 3.0.0-alpha.9
+  resolution: "p-graph@npm:3.0.0-alpha.9"
+  checksum: 10c0/7f0e8b2e970e44f89089eeb7530b6db1432483ab6c377905c5b70441c02e4ddf3fd3a872755748de61d03a3ef9bbf3871acf69ca8841b0401fefb487b733ac5b
   languageName: node
   linkType: hard
 
@@ -8663,17 +8653,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"workspace-tools@npm:^0.41.6":
-  version: 0.41.10
-  resolution: "workspace-tools@npm:0.41.10"
+"workspace-tools@npm:^0.42.0":
+  version: 0.42.3
+  resolution: "workspace-tools@npm:0.42.3"
   dependencies:
     "@yarnpkg/lockfile": "npm:^1.1.0"
     fast-glob: "npm:^3.3.3"
     git-url-parse: "npm:^16.1.0"
     jju: "npm:^1.4.0"
-    js-yaml: "npm:^4.2.0"
+    js-yaml: "npm:^4.3.2"
     micromatch: "npm:^4.0.8"
-  checksum: 10c0/2a6e7bad84e1855afb63854d76eb9129e2ca06abb2936251988924a852c071fd7f276b557587a052665cca1800bee0c1dec82804e47e89ceebebd45a6305cb2c
+  checksum: 10c0/91cdc05152cc7dcaa4b5e3139cd806600fc463936f04dd20ec8840ed556e6c21328f2244eb53bcc6b1135f499bdef7968182a5c70c4fdbfa8f7c6d0bcbac0ee3
   languageName: node
   linkType: hard
 
