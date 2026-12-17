@@ -7,6 +7,7 @@ yarn-error.log*
 .DS_Store
 
 node_modules
+.npmrc
 lib
 lib-commonjs
 lib-amd
@@ -22,6 +23,7 @@ pr-description.md
 
 docs/.yarn/*
 .yarn/*
+!.yarn/plugins
 !.yarn/releases
 
 # Binary files

@@ -1,1 +1,230 @@
-# Placeholder file
+# Publish npm packages using ESRP, and push changes with a GitHub app.
+# Follows https://github.com/microsoft/lage/blob/main/.ado/release.yml and
+# https://github.com/microsoft/beachball/blob/main/packages/esrp-npm-release/README.md
+
+name: just-release-${{ iif(parameters.dryRun, 'dryrun-', '') }}$(Date:yyyy-MM-dd).$(Rev:rr)
+
+# This pipeline must never be triggered from YAML settings for security reasons.
+pr: none
+trigger: none
+
+parameters:
+  - name: dryRun
+    displayName: Dry run mode
+    type: boolean
+    default: false
+
+resources:
+  repositories:
+    - repository: M365GPT
+      type: git
+      name: 1ESPipelineTemplates/M365GPT
+      ref: refs/tags/release
+
+variables:
+  - template: /.ado/templates/readonly-variables.yml@self
+    parameters:
+      variables:
+        SHELLOPTS: braceexpand:hashall:interactive-comments:errexit:errtrace
+        REGISTRY_URL: https://pkgs.dev.azure.com/office/_packaging/Office/npm/registry/
+        YARN_NPM_REGISTRY_SERVER: $(REGISTRY_URL)
+        YARN_NPM_ALWAYS_AUTH: 1
+        YARN_NPMRC_AUTH_ENABLED: 1
+        tags: production
+        packagesArtifactName: packed-packages
+        releaseToolArtifactName: release-api-tool
+
+extends:
+  template: v1/M365.Official.PipelineTemplate.yml@M365GPT
+  parameters:
+    pool:
+      name: Azure-Pipelines-1ESPT-ExDShared
+      image: windows-latest
+      os: windows # Compliance tasks require Windows.
+    featureFlags:
+      incrementalSDLSourceAnalysis: true
+    sdl:
+      autobaseline:
+        enableForGitHub: true
+      codeql:
+        compiled:
+          enabled: true
+        enabledOnNonDefaultBranches: false
+        runSourceLanguagesInSourceAnalysis: true
+    settings:
+      networkIsolationPolicy: DefaultDeny,AzureActiveDirectory,AzureKeyVault,AzureStorage,GitHub
+
+    stages:
+      - stage: build
+        displayName: Build artifacts
+        jobs:
+          - job: build
+            displayName: Build, test, pack
+            cancelTimeoutInMinutes: 45 # Allow time to collect CodeQL debug info.
+
+            pool:
+              name: Azure-Pipelines-1ESPT-ExDShared
+              image: ubuntu-latest
+              os: linux
+
+            workspace:
+              clean: all
+
+            variables:
+              - template: /.ado/templates/readonly-variables.yml@self
+                parameters:
+                  variables:
+                    OUTPUT_PARENT: $(Build.StagingDirectory)
+                    PACKED_PACKAGES_PATH: $(OUTPUT_PARENT)/$(packagesArtifactName)
+                    RELEASE_TOOL_ARTIFACT_PATH: $(OUTPUT_PARENT)/$(releaseToolArtifactName)
+
+            templateContext:
+              outputParentDirectory: $(OUTPUT_PARENT)
+              outputs:
+                - output: pipelineArtifact
+                  artifactName: $(packagesArtifactName)
+                  path: $(PACKED_PACKAGES_PATH)
+                - output: pipelineArtifact
+                  artifactName: $(releaseToolArtifactName)
+                  path: $(RELEASE_TOOL_ARTIFACT_PATH)
+
+            steps:
+              - template: /.ado/templates/setup.yml@self
+
+              - script: yarn syncpack:check && yarn lint:peers
+                displayName: Check package dependencies
+
+              - script: yarn ci:local
+                displayName: Build release
+
+              - script: |
+                  mkdir -p "$PACKED_PACKAGES_PATH"
+                  yarn beachball publish --no-fetch --no-push --pack-to-path "$PACKED_PACKAGES_PATH"
+                displayName: Pack packages
+
+              - script: |
+                  mkdir -p "$RELEASE_TOOL_ARTIFACT_PATH"
+                  cp node_modules/@microsoft/esrp-npm-release/dist/index.mjs .nvmrc "$RELEASE_TOOL_ARTIFACT_PATH"
+                displayName: Copy release API tool and Node.js version to staging directory
+
+              - script: ls -R "$OUTPUT_PARENT"
+                displayName: Show all output files
+
+      - stage: publish
+        displayName: Publish
+        dependsOn: build
+        jobs:
+          - job: npm_publish
+            displayName: Publish npm packages
+
+            pool:
+              name: Azure-Pipelines-1ESPT-ExDShared
+              image: ubuntu-latest
+              os: linux
+
+            variables:
+              - template: /.ado/templates/readonly-variables.yml@self
+                parameters:
+                  variables:
+                    PACKED_PACKAGES_PATH: $(Agent.BuildDirectory)/$(packagesArtifactName)
+                    RELEASE_TOOL_ARTIFACT_PATH: $(Agent.BuildDirectory)/$(releaseToolArtifactName)
+
+            templateContext:
+              type: releaseJob
+              isProduction: true
+              inputs:
+                - input: pipelineArtifact
+                  artifactName: $(packagesArtifactName)
+                  targetPath: $(PACKED_PACKAGES_PATH)
+                - input: pipelineArtifact
+                  artifactName: $(releaseToolArtifactName)
+                  targetPath: $(RELEASE_TOOL_ARTIFACT_PATH)
+
+            steps:
+              - task: NodeTool@0
+                displayName: Install Node.js from artifact .nvmrc
+                retryCountOnTaskFailure: 1
+                inputs:
+                  versionSource: fromFile
+                  versionFilePath: $(RELEASE_TOOL_ARTIFACT_PATH)/.nvmrc
+                  checkLatest: false
+
+              - script: |
+                  ls -R "$PACKED_PACKAGES_PATH"
+                  ls -R "$RELEASE_TOOL_ARTIFACT_PATH"
+                displayName: Show artifact contents
+
+              - task: AzureCLI@2
+                displayName: Get credentials for staging blob storage
+                inputs:
+                  azureSubscription: ogx-esrp-infra-bot
+                  scriptType: bash
+                  scriptLocation: inlineScript
+                  addSpnToEnvironment: true
+                  inlineScript: |
+                    echo "##vso[task.setvariable variable=STAGING_TENANT_ID]$tenantId"
+                    echo "##vso[task.setvariable variable=STAGING_CLIENT_ID]$servicePrincipalId"
+                    echo "##vso[task.setvariable variable=STAGING_ID_TOKEN;issecret=true]$idToken"
+
+              - task: AzureKeyVault@2
+                displayName: Get ESRP certificates from Key Vault
+                inputs:
+                  azureSubscription: ESRP-JSHost3
+                  KeyVaultName: OGX-JSHost-KV
+                  SecretsFilter: OGX-JSHost-Auth4,OGX-JSHost-Sign3
+
+              - script: node "$RELEASE_TOOL_ARTIFACT_PATH/index.mjs"
+                displayName: Publish npm packages using ESRP Release API
+                condition: and(succeeded(), not(${{ parameters.dryRun }}))
+                env:
+                  ESRP_PRODUCT_NAME: just
+                  ESRP_OWNERS: dannyvv@microsoft.com,elcraig@microsoft.com
+                  ESRP_APPROVERS: jasonmo@microsoft.com
+                  ESRP_NPM_TAG: latest
+                  ESRP_CLIENT_ID: 0a35e01f-eadf-420a-a2bf-def002ba898d
+                  ESRP_TENANT_ID: cdc5aeea-15c5-4db6-b079-fcadd2505dc2
+                  ESRP_AUTH_CERT: $(OGX-JSHost-Auth4)
+                  ESRP_REQUEST_SIGNING_CERT: $(OGX-JSHost-Sign3)
+                  STAGING_STORAGE_ACCOUNT_NAME: ogxesrptempstorage
+                  STAGING_CLIENT_ID: $(STAGING_CLIENT_ID)
+                  STAGING_TENANT_ID: $(STAGING_TENANT_ID)
+                  STAGING_ID_TOKEN: $(STAGING_ID_TOKEN)
+
+      - stage: push
+        displayName: Push to git
+        dependsOn: publish
+        jobs:
+          - job: push
+            pool:
+              name: Azure-Pipelines-1ESPT-ExDShared
+              image: ubuntu-latest
+              os: linux
+            steps:
+              - template: /.ado/templates/setup.yml@self
+
+              - task: AzureCLI@2
+                name: createToken
+                displayName: Create GitHub App token
+                inputs:
+                  azureSubscription: ogx-oss-release-bot
+                  scriptType: bash
+                  scriptLocation: inlineScript
+                  inlineScript: yarn beachball-auth-helper create-github-app-token
+                env:
+                  APP_CLIENT_ID: Iv23ligBoU5jc9SIFnGR
+                  KEY_ID: https://ogx-oss-release-keyvault.vault.azure.net/keys/office-ogx-auth-helper-key
+                  REPOSITORY: $(Build.Repository.Name)
+                  PERMISSIONS: contents:write
+                  CI_OUTPUT_NAME: GITHUB_APP_TOKEN
+
+              - script: yarn beachball publish --no-fetch --no-publish
+                displayName: Push package updates
+                condition: and(succeeded(), not(${{ parameters.dryRun }}))
+                env:
+                  BEACHBALL_GIT_TOKEN: $(createToken.GITHUB_APP_TOKEN)
+
+              - script: yarn beachball-auth-helper revoke-github-app-token
+                displayName: Revoke GitHub App token
+                condition: and(always(), ne(variables['createToken.GITHUB_APP_TOKEN'], ''))
+                env:
+                  TOKEN: $(createToken.GITHUB_APP_TOKEN)

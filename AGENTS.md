@@ -87,4 +87,4 @@ Task functions can: return a Promise, call a `done` callback, or return a stream
 ## CI / Release
 
 - PR checks: format:check → lint → build/test/api (Ubuntu + Windows, Node 24)
-- Release: Beachball publish (manual trigger), docs deployed to GitHub Pages
+- Release: `.ado/release.yml` publishes through ESRP on demand and pushes Beachball version/changelog updates with a GitHub App; docs deployed to GitHub Pages
