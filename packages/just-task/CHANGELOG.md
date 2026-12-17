@@ -1,8 +1,37 @@
 # Change Log - just-task
 
-<!-- This log was last generated on Thu, 04 Jun 2026 23:22:47 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 17 Dec 2026 21:20:08 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.0.0
+
+Thu, 17 Dec 2026 21:20:08 GMT
+
+### Major changes
+
+- Transpile with `esModuleInterop` (may impact types for consumers) (elcraig@microsoft.com)
+- Remove `ts-node` support and the `--esm` option. Load configs with native `import()` and Node.js TypeScript support, including `.mjs`/`.mts` configs, async initializers, and top-level `await`. Add an `importModule()` helper for importing files by path, and exit with a nonzero code when no config file is found. (elcraig@microsoft.com)
+- Remove `TaskContext` type which was not actually used at runtime, and simplify `TaskFunction` signature. (It's possible that `TaskContext` was being provided as `this` binding context to task functions at some point, but the current implementation doesn't do that.) (elcraig@microsoft.com)
+- Remove the `watch()` helper. Use `chokidar` directly instead. (elcraig@microsoft.com)
+- Remove deprecated `resolve` and `resolveCwd` signatures (use object for second param) (elcraig@microsoft.com)
+- Transpile to ES2024 target (elcraig@microsoft.com)
+- Fix types for top-level and wrapped tasks, and add explicit variadic signatures for `task()` covering valid usage (elcraig@microsoft.com)
+- Remove deprecated caching-related APIs (the code that writes to the cache was removed several years ago) (elcraig@microsoft.com)
+- Require Node 24 (elcraig@microsoft.com)
+
+### Minor changes
+
+- Add `dirname` option to `resolve`. This allows resolving from the calling package in addition to `just-task`. (elcraig@microsoft.com)
+- Update `yargs-parser` from v20 to v21 (no breaking changes expected) (elcraig@microsoft.com)
+
+### Patches
+
+- Update dependency yargs-parser to v22 (renovate@whitesourcesoftware.com)
+- Remove fs-extra and chalk usage (elcraig@microsoft.com)
+- Support default exports from the just config file (elcraig@microsoft.com)
+- Fix lint issues (elcraig@microsoft.com)
+- Update dependency nano-spawn to v3
 
 ## 1.14.0
 

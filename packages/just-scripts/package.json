@@ -1,6 +1,6 @@
 {
   "name": "just-scripts",
-  "version": "3.0.0-alpha.0",
+  "version": "3.0.0",
   "description": "Build presets for Node and browser projects",
   "repository": {
     "type": "git",

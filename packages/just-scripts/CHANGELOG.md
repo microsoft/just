@@ -1,8 +1,66 @@
 # Change Log - just-scripts
 
-<!-- This log was last generated on Thu, 04 Jun 2026 23:22:47 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 17 Dec 2026 21:20:08 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 3.0.0
+
+Thu, 17 Dec 2026 21:20:08 GMT
+
+### Major changes
+
+- Copy instructions: revert to original behavior of copying by default. To create symlinks instead, pass `symlink: true`. Also, each copy instructions helper takes an object as parameters for clarity. (elcraig@microsoft.com)
+- Transpile with `esModuleInterop` (may impact types for consumers) (elcraig@microsoft.com)
+- Remove `ts-node` integration and the associated `enableTypeScript`, `tsconfig`, and `transpileOnly` task options; use Node.js native TypeScript and ESM support instead. Native TypeScript configs on `webpack-cli` v5/v6 may need `--disable-interpret`; v7 is recommended. (elcraig@microsoft.com)
+- `stylesOverlay`/webpack configs: Properly handle the `CssLoaderOptions.modules` option: if the user passes `modules: false`, **no** files are treated as CSS modules. With `modules: true`, **all** files are treated as modules. By default (`modules` unset), behavior depends on the presence of the `*.module.[s]css` extension. (Marked as a breaking change since the previous buggy behavior of treating all files as modules existed for so long.) (elcraig@microsoft.com)
+- `apiExtractor` tasks: Remove deprecated `fixNewlines` option (use API Extractor option `newlineKind: "os"` instead) and remove the `fixApiFileNewlines` helper (elcraig@microsoft.com)
+- Remove `JestReporter` (which wasn't referenced anywhere in the package). Generally, this reporter is not needed unless you're using Rush, since most other monorepo runners don't treat stderr output as an error. If you were deep importing and still need it, you can make a local copy of the source from the `v2` branch. (elcraig@microsoft.com)
+- Remove deprecated `spawn` and `encodeArgs`. Neither of these properly handled security concerns or other issues, so it's better to use a more mature purpose-specific library instead (such as `shell-quote` for escaping, or `execa` or `nano-spawn` for process spawning). (elcraig@microsoft.com)
+- `copyTask`: If `paths` contains globs, they **must** use forward slashes as separators, due to update of `glob` dependency from v7 to v13. (See the [`glob` changelog](https://github.com/isaacs/node-glob/blob/main/changelog.md) for other potential behavior changes.) (elcraig@microsoft.com)
+- Transpile to ES2024 target (elcraig@microsoft.com)
+- Clean up task options: Remove `WebpackTaskOptions.env` which hasn't been used for a long time, and specify type of `onCompile` `stats`. Also specify real types for `ApiExtractorOptions.onResult`. (elcraig@microsoft.com)
+- `nodeExecTask`: run tasks with `nano-spawn` instead of `cross-spawn`. Behavior is similar, but it changes the `spawnOptions` type slightly, and the `env` option is always merged with the current `process.env`. (elcraig@microsoft.com)
+- Remove deprecated non-object-style signatures of `apiExtractorVerifyTask`, `apiExtractorUpdateTask`, `cleanTask`, `copyTask`, and `sassTask` (elcraig@microsoft.com)
+- Tasks for API Extractor, ESLint, Jest, Prettier, Sass, and webpack now fail when required tool dependencies are missing instead of warning and skipping. Missing configuration and optional Sass plugins retain their existing behavior. (elcraig@microsoft.com)
+- Webpack tasks: only support `webpack` and `webpack-cli` 5+ (elcraig@microsoft.com)
+- Explicitly declare all optional peer dependencies. The ranges are intentionally broad, and in practice it's up to the consumer to verify compatibility, especially of older versions. The previous custom resolution logic is preserved (see comments on the `resolve` function), but this change at least makes it more explicit which dependencies are used. (elcraig@microsoft.com)
+- Require Node 24 (elcraig@microsoft.com)
+- Remove `webpackCliInitTask` since it's highly unlikely to be useful (elcraig@microsoft.com)
+- Remove `tslintTask` since `tslint` has been deprecated for some time (elcraig@microsoft.com)
+- For all tasks which run CLIs from dependencies (`tsc`, `prettier`, etc), make the binary resolution more resilient across package versions and run the binaries with `nano-spawn` (elcraig@microsoft.com)
+- Bump just-task to v3.0.0
+
+### Minor changes
+
+- Webpack configs and overlays: use resolved loader paths in the config rather than names, to ensure custom resolution locations are respected. If the loader isn't found (which previously would have caused an error later), throw an error. (Overlays that previously treated their dependencies as optional keep that behavior, even though it's inconsistent across overlays.) (elcraig@microsoft.com)
+- `createTarTask`, `extractTarTask`: fix error handling with the various read/tar/write streams, and fix types to match `tar-fs` implementation (elcraig@microsoft.com)
+- Update `webpack-merge` from v5 to v6 (no breaking changes expected) (elcraig@microsoft.com)
+- Remove unused `mergePackageJson` and `paths` APIs (these were moved from `just-scripts-utils` but not exported from `just-scripts`) (elcraig@microsoft.com)
+- Webpack tasks: try all js/ts webpack config extensions (elcraig@microsoft.com)
+- `copyTask`: When determining the base path for copying, detect any magic glob characters at any position in a path segment, not just `*` at the beginning (and document the base path behavior). Also fix error handling and prevent duplicate recursive processing. (elcraig@microsoft.com)
+- `esbuildTask`, `prettierTask`, `tarTask`, `tscTask`, `webpackCliTask`: resolve dependencies and configs within task function instead of when the task creation function is called. This improves perf in the most common case when a particular task is not used, so the resolved dep/config is never needed. (elcraig@microsoft.com)
+- `sassTask`: use the `sass` modern `compile()` API when available (elcraig@microsoft.com)
+- Replace `run-parallel-limit` with `p-limit`, and use native promises in `cleanTask`, `copyTask`, and `sassTask` (198982749+Copilot@users.noreply.github.com)
+
+### Patches
+
+- Resolution of all dependencies is also tried relative to the `just-scripts` package (in addition to the same locations as before: `cwd`, config file location, any custom paths, `just-task` location) (elcraig@microsoft.com)
+- `webpackTask`: use `config` path as-is if absolute (elcraig@microsoft.com)
+- Replace most `fs-extra` usage with native filesystem APIs, retaining it for copying and symlink creation; remove `chalk` usage. (elcraig@microsoft.com)
+- Update dependency glob to v14 [SECURITY]
+- `jestTask`: look for all valid config extensions (elcraig@microsoft.com)
+- Remove unused dependencies `prompts` and `diff-match-patch` (elcraig@microsoft.com)
+- Update types in tarTask (elcraig@microsoft.com)
+- `styleOverlay`: fix how options are passed to `postcss-loader` (elcraig@microsoft.com)
+- `webpackTask`: support default export from config file (elcraig@microsoft.com)
+- Webpack `stylesOverlay`: check for `sass` in addition to `node-sass` when determining if Sass is available (elcraig@microsoft.com)
+- Fix lint issues (elcraig@microsoft.com)
+- All tasks either log or throw if a no-op due to a missing dependency or config file. (Which tasks log vs throwing is the same as before, but now documented.) (elcraig@microsoft.com)
+- Update dependency nano-spawn to v3
+- `sassTask`: Catch errors from `postcss`. (elcraig@microsoft.com)
+- `eslintTask`: look for all valid config extensions and flat config files (elcraig@microsoft.com)
+- When loading dependencies with `tryRequire`, warn if the dep is resolved but can't be loaded, instead of silently continuing (may indicate an ESM/CJS interop issue or some other issue) (elcraig@microsoft.com)
 
 ## 2.6.1
 
