@@ -99,7 +99,7 @@ extends:
 
               - script: |
                   mkdir -p "$PACKED_PACKAGES_PATH"
-                  yarn release --no-fetch --no-push --pack-to-path "$PACKED_PACKAGES_PATH"
+                  yarn beachball publish --no-fetch --no-push --pack-to-path "$PACKED_PACKAGES_PATH"
                 displayName: Pack packages
 
               - script: |
@@ -217,7 +217,7 @@ extends:
                   PERMISSIONS: contents:write
                   CI_OUTPUT_NAME: GITHUB_APP_TOKEN
 
-              - script: yarn release --no-fetch --no-publish
+              - script: yarn beachball publish --no-fetch --no-publish
                 displayName: Push package updates
                 condition: and(succeeded(), not(${{ parameters.dryRun }}))
                 env:

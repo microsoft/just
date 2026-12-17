@@ -29,7 +29,6 @@
     "lint:code": "lage lint",
     "lint:peers": "node scripts/checkPeerDeps.mts",
     "prepare": "husky",
-    "release": "beachball publish -y",
     "syncpack:check": "syncpack lint",
     "syncpack:update": "syncpack fix",
     "start": "lage start",
