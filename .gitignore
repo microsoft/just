@@ -23,9 +23,8 @@ pr-description.md
 
 docs/.yarn/*
 .yarn/*
+!.yarn/plugins
 !.yarn/releases
-!.yarn/plugins
-!.yarn/plugins
 
 # Binary files
 *.tgz
