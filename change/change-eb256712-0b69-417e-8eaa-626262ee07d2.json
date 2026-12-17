@@ -1,0 +1,16 @@
+{
+  "changes": [
+    {
+      "packageName": "just-task",
+      "type": "none",
+      "comment": "Remove the generated JSON changelog.",
+      "email": "5864305+ecraig12345@users.noreply.github.com"
+    },
+    {
+      "packageName": "just-scripts",
+      "type": "none",
+      "comment": "Remove the generated JSON changelog.",
+      "email": "5864305+ecraig12345@users.noreply.github.com"
+    }
+  ]
+}
