@@ -12,5 +12,14 @@
   "labels": ["renovate"],
   "reviewers": ["ecraig12345"],
 
-  "packageRules": []
+  "packageRules": [
+    {
+      "groupName": "vuepress",
+      "matchPackageNames": ["vuepress", "@vuepress/*"],
+      // Follow this tag until 2.x is released as latest, and reduce frequency of auto-updates
+      "followTag": "next",
+      // Every other month starting in January, on the 1st before 5am Pacific.
+      "schedule": ["* 0-4 1 */2 *"]
+    }
+  ]
 }

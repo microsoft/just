@@ -296,13 +296,13 @@ __metadata:
   resolution: "@microsoft/just-docs@workspace:."
   dependencies:
     "@types/node": "npm:24"
-    "@vuepress/bundler-vite": "npm:^2.0.0-rc.26"
-    "@vuepress/plugin-search": "npm:^2.0.0-rc.120"
-    "@vuepress/theme-classic": "npm:^2.0.0-rc.141"
+    "@vuepress/bundler-vite": "npm:2.0.0-rc.33"
+    "@vuepress/plugin-search": "npm:2.0.0-rc.144"
+    "@vuepress/theme-classic": "npm:2.0.0-rc.144"
     sass-embedded: "npm:^1.95.1"
     touch: "npm:^3.1.1"
     typescript: "npm:~6.0.3"
-    vuepress: "npm:^2.0.0-rc.26"
+    vuepress: "npm:2.0.0-rc.33"
   languageName: unknown
   linkType: soft
 
@@ -847,7 +847,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vuepress/bundler-vite@npm:^2.0.0-rc.26":
+"@vuepress/bundler-vite@npm:2.0.0-rc.33":
   version: 2.0.0-rc.33
   resolution: "@vuepress/bundler-vite@npm:2.0.0-rc.33"
   dependencies:
@@ -1138,7 +1138,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vuepress/plugin-search@npm:^2.0.0-rc.120":
+"@vuepress/plugin-search@npm:2.0.0-rc.144":
   version: 2.0.0-rc.144
   resolution: "@vuepress/plugin-search@npm:2.0.0-rc.144"
   dependencies:
@@ -1194,7 +1194,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vuepress/theme-classic@npm:^2.0.0-rc.141":
+"@vuepress/theme-classic@npm:2.0.0-rc.144":
   version: 2.0.0-rc.144
   resolution: "@vuepress/theme-classic@npm:2.0.0-rc.144"
   dependencies:
@@ -3520,7 +3520,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vuepress@npm:^2.0.0-rc.26":
+"vuepress@npm:2.0.0-rc.33":
   version: 2.0.0-rc.33
   resolution: "vuepress@npm:2.0.0-rc.33"
   dependencies:
