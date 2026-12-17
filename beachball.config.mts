@@ -2,6 +2,7 @@ import type { BeachballConfig } from 'beachball';
 
 export default {
   commit: false,
+  disallowedChangeTypes: ['major'],
   groupChanges: true,
   ignorePatterns: [
     '.*ignore',
