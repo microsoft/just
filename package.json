@@ -47,7 +47,7 @@
     "@types/fs-extra": "^11.0.4",
     "@types/mock-fs": "^4.13.1",
     "@types/node": "^24.0.0",
-    "beachball": "3.0.0-alpha.12",
+    "beachball": "3.0.0-alpha.13",
     "eslint": "catalog:dev",
     "eslint-config-prettier": "^10.0.0",
     "globals": "^17.0.0",
