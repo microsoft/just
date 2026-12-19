@@ -1392,12 +1392,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@microsoft/esrp-npm-release@npm:0.1.7":
-  version: 0.1.7
-  resolution: "@microsoft/esrp-npm-release@npm:0.1.7"
+"@microsoft/esrp-npm-release@npm:0.1.8":
+  version: 0.1.8
+  resolution: "@microsoft/esrp-npm-release@npm:0.1.8"
   bin:
     esrp-npm-release: bin/esrp-npm-release.js
-  checksum: 10c0/db2f332ae42df5684480fa5dbd6751712ecc3f41c1073608b835a48cdb48a3534e87ad8ab0265859dffd6b0bab5980e4dccd478b2280051544d0ce3f05e16bb8
+  checksum: 10c0/74a636e60c605c8f5aa195468b3bed892ffcc92ef6998e29e68a2aa6995b0613ebfa7ade21ef5c2be8612615869ab0ac735a3489ee85d6e66f91f0e55d8b3720
   languageName: node
   linkType: hard
 
@@ -1414,7 +1414,7 @@ __metadata:
     "@eslint/js": "npm:^10.0.0"
     "@jest/globals": "catalog:dev"
     "@microsoft/api-extractor": "catalog:dev"
-    "@microsoft/esrp-npm-release": "npm:0.1.7"
+    "@microsoft/esrp-npm-release": "npm:0.1.8"
     "@types/fs-extra": "npm:^11.0.4"
     "@types/mock-fs": "npm:^4.13.1"
     "@types/node": "npm:^24.0.0"
