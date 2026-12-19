@@ -43,7 +43,7 @@
     "@eslint/js": "^10.0.0",
     "@jest/globals": "catalog:dev",
     "@microsoft/api-extractor": "catalog:dev",
-    "@microsoft/esrp-npm-release": "0.1.7",
+    "@microsoft/esrp-npm-release": "0.1.8",
     "@types/fs-extra": "^11.0.4",
     "@types/mock-fs": "^4.13.1",
     "@types/node": "^24.0.0",
