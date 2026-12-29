@@ -10,7 +10,6 @@
   ],
 
   "labels": ["renovate"],
-  "reviewers": ["ecraig12345"],
 
   "packageRules": [
     {
