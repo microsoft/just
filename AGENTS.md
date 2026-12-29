@@ -8,8 +8,7 @@ This file provides guidance to AI agents when working with code in this reposito
 
 ## Branches
 
-- `v2`: the current stable release branch from `just-*@latest` and the doc site are published.
-- `main`: contains development work for the next major release of `just-*`, version 3. Breaking changes are allowed if necessary.
+- `main`: the stable release branch for `just-*` v3, from which `just-*@latest` and the doc site are published.
 
 ## Monorepo Structure
 

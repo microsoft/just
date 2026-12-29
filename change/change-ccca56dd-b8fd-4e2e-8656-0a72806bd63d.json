@@ -1,0 +1,16 @@
+{
+  "changes": [
+    {
+      "type": "none",
+      "comment": "fix changelogs",
+      "packageName": "just-scripts",
+      "email": "elcraig@microsoft.com"
+    },
+    {
+      "type": "none",
+      "comment": "fix changelogs",
+      "packageName": "just-task",
+      "email": "elcraig@microsoft.com"
+    }
+  ]
+}

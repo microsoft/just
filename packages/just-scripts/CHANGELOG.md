@@ -8,6 +8,8 @@
 
 Thu, 17 Dec 2026 21:20:08 GMT
 
+**⚠️ See the [v3 migration guide](https://microsoft.github.io/just/migration/v3.html) for a high-level overview of the new version and how to migrate.**
+
 ### Major changes
 
 - Copy instructions: revert to original behavior of copying by default. To create symlinks instead, pass `symlink: true`. Also, each copy instructions helper takes an object as parameters for clarity. (elcraig@microsoft.com)
