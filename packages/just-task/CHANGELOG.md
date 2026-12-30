@@ -8,6 +8,8 @@
 
 Thu, 17 Dec 2026 21:20:08 GMT
 
+**⚠️ See the [v3 migration guide](https://microsoft.github.io/just/migration/v3.html) for a high-level overview of the new version and how to migrate.**
+
 ### Major changes
 
 - Transpile with `esModuleInterop` (may impact types for consumers) (elcraig@microsoft.com)
@@ -652,7 +654,7 @@ Mon, 03 Dec 2018 06:31:09 GMT
 
 ### Minor changes
 
-- Adds default task support 
+- Adds default task support
 
 ## 1.1.0
 Mon, 03 Dec 2018 05:18:13 GMT

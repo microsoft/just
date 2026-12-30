@@ -2,8 +2,7 @@ name: Update documentation site
 
 on:
   push:
-    # The docsite publishes from the v2 branch for now
-    branches: [v2]
+    branches: [main]
     paths:
       - 'docs/**'
       - .github/workflows/docsite.yml
@@ -24,11 +23,10 @@ jobs:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      # TODO (release): release from main
-      - name: Verify v2 branch
+      - name: Verify main branch
         run: |
-          if [[ "${GITHUB_REF}" != "refs/heads/v2" ]]; then
-            echo "Releases can only be triggered from the v2 branch."
+          if [[ "${GITHUB_REF}" != "refs/heads/main" ]]; then
+            echo "Releases can only be triggered from the main branch."
             exit 1
           fi
 
