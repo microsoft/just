@@ -37,3 +37,17 @@ just --help
 ```
 
 Tasks defined with a description (the second argument to `task()`) will show that description in the list.
+
+## Negating a boolean option
+
+Register the positive name of the option, such as `cache`. The `no-` prefix belongs on the command line. When you pass `--no-cache`, `yargs-parser` sets `argv().cache` to `false`.
+
+```ts
+import { task, logger, option, argv } from 'just-task';
+
+option('cache', { boolean: true, default: true });
+
+task('cache-status', () => logger.info(`Cache enabled: ${argv().cache}`));
+```
+
+`just cache-status` prints `Cache enabled: true`. To turn the cache off, run `just cache-status --no-cache`. The spelling `--noCache` sets a separate option and leaves `cache` enabled.

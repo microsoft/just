@@ -216,6 +216,22 @@ describe('cli', () => {
       expect(stdout).toContain('boolean');
     });
 
+    it('negates a boolean option with the no- prefix', async () => {
+      const { configFile, cwd } = writeConfig(`${esmImport}
+        option('cache', { boolean: true, default: true });
+        task('cache-status', () => console.log('Cache enabled:', argv().cache));`);
+
+      for (const [args, value] of [
+        [[], true],
+        [['--no-cache'], false],
+        [['--noCache'], true],
+      ] as const) {
+        const { stdout, exitCode } = await runCli(['cache-status', ...args], configFile, cwd);
+        expect(exitCode).toBe(0);
+        expect(stdout).toContain(`Cache enabled: ${value}`);
+      }
+    });
+
     it.each([
       ['syntax error', 'export const = ;'],
       ['missing import', `import './missing.mjs';`],
