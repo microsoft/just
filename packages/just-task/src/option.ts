@@ -72,10 +72,14 @@ export function argv(): Arguments {
   return parser(processArgs, argOptions);
 }
 
-export function parseCommand(): string | null {
-  const positionals = argv()._;
+export function getOptionDescriptions(): [string, string][] {
+  return Object.entries(descriptions);
+}
 
-  if (positionals.length > 0) {
+export function parseCommand(): string | null {
+  const { _: positionals, help } = argv();
+
+  if (!help && positionals.length > 0) {
     return String(positionals[0]);
   }
 

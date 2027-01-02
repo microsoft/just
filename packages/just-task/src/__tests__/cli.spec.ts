@@ -34,6 +34,30 @@ describe('cli', () => {
     // The description comes from the unwrapped task function (cli.ts showHelp logic).
     expect(stdout).toContain('clean: this is cleaning');
     expect(stdout).toContain('webpack:promise:fail');
+    expect(stdout).toContain('--name: User name');
+  });
+
+  for (const args of [['--help'], ['clean', '--help'], ['--help', 'clean']]) {
+    it(`shows described options without executing a task for ${args.join(' ')}`, async () => {
+      const { stdout, exitCode } = await runCli(args);
+
+      expect(exitCode).toBe(0);
+      expect(stdout).toContain('clean: this is cleaning');
+      expect(stdout).toContain('--name: User name');
+      expect(stdout).not.toContain('--production:');
+      expect(stdout).toContain('--help: Show available tasks and options');
+      expect(stdout).toContain('--config: path to a just configuration file');
+      expect(stdout).not.toContain("started 'clean'");
+      expect(stdout).not.toContain('fake cleaning up');
+    });
+  }
+
+  it('runs the requested task when help is explicitly disabled', async () => {
+    const { stdout, exitCode } = await runCli(['clean', '--help=false']);
+
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain('fake cleaning up');
+    expect(stdout).not.toContain('All the tasks');
   });
 
   it('runs a task resolved by name from the config', async () => {

@@ -19,7 +19,7 @@ task('pillageMeArgs', function () {
 ```ts
 import { task, logger, option, argv } from 'just-task';
 
-option('name');
+option('name', { string: true, describe: 'Name to include in the greeting' });
 
 task('blimey', 'An exclamation of surprise.', function () {
   logger.info(`blimey! ${argv().name}`);
@@ -28,11 +28,12 @@ task('blimey', 'An exclamation of surprise.', function () {
 
 The `option()` function configures how a key is parsed (for example as a `boolean`, `string`, `number`, or `array`, or with an `alias` or `default`). These options map to the [`yargs-parser` configuration](https://github.com/yargs/yargs-parser#api).
 
-## Listing available tasks
+## Listing available tasks and options
 
-You can get a list of registered tasks along with their descriptions by running `just` with no task name (or with `--help`):
+Run `just` without a task name or pass `--help` to see the registered tasks and options. Options with a `describe` string appear below the tasks. The list is shared across tasks, so `just blimey --help` shows the same help without running `blimey`.
 
 ```
+just blimey --help
 just --help
 ```
 
