@@ -1,5 +1,5 @@
 import { undertaker } from './undertaker';
-import { option, parseCommand } from './option';
+import { getOptionDescriptions, option, parseCommand } from './option';
 import { logger } from './logger';
 import { readConfig } from './config';
 import { task } from './task';
@@ -15,7 +15,14 @@ function showHelp() {
     const description = unwrapped.description;
     console.log(`  ${name}${description ? `: ${description}` : ''}`);
   }
+
+  console.log('\nOptions:');
+  for (const [key, description] of getOptionDescriptions()) {
+    console.log(`  --${key}: ${description}`);
+  }
 }
+
+option('help', { boolean: true, describe: 'Show available tasks and options without running a task' });
 
 // Define a built-in option of "config" so users can specify which path to choose for configurations
 option('config', {

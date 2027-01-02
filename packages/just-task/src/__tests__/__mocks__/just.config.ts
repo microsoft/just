@@ -1,7 +1,7 @@
 import { task, series, parallel, condition, option, logger, argv } from '../../index';
 
 export default () => {
-  option('name');
+  option('name', { describe: 'User name' });
   option('production');
 
   task('clean', 'this is cleaning', function () {

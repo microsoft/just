@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "just-task",
+      "type": "patch",
+      "comment": "Show option descriptions in `--help` and avoid running a task when help is requested.",
+      "email": "216644818+Bynlk@users.noreply.github.com"
+    }
+  ]
+}
